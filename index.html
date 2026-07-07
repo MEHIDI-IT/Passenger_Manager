@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Md. Abdul Motin — Passenger Manager</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#800000" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:#EFE5C8; font-family:'Inter',system-ui,sans-serif; }
+
+:root{
+  --cream:#FFF8E7; --cream-deep:#F7EFD8; --maroon:#800000; --maroon-deep:#5C0000;
+  --gold:#C9A227; --ink:#2B1810; --ink-soft:#7A6A5C; --success:#2F7D53; --danger:#B3261E;
+  --line: rgba(128,0,0,0.12);
+  --shadow: 0 8px 24px rgba(92,0,0,0.08), 0 2px 6px rgba(92,0,0,0.06);
+  --shadow-lg: 0 16px 40px rgba(92,0,0,0.14), 0 4px 10px rgba(92,0,0,0.08);
+}
+#pm-root{
+  color:var(--ink); background:var(--cream); min-height:700px; max-width:480px; margin:20px auto;
+  border-radius:28px; overflow:hidden; position:relative; box-shadow:var(--shadow-lg); border:1px solid var(--line);
+  height:700px;
+}
+.pm-display{ font-family:'Fraunces',serif; }
+.pm-mono{ font-family:'JetBrains Mono',monospace; }
+
+.pm-topbar{ background:linear-gradient(135deg,var(--maroon) 0%, var(--maroon-deep) 100%); color:var(--cream); padding:18px 20px 22px; position:relative; overflow:hidden; }
+.pm-topbar::after{ content:''; position:absolute; right:-30px; top:-30px; width:140px; height:140px; border:2px solid rgba(255,248,231,0.15); border-radius:50%; }
+.pm-topbar::before{ content:''; position:absolute; right:10px; top:20px; width:80px; height:80px; border:1px dashed rgba(255,248,231,0.18); border-radius:50%; }
+.pm-topbar-row{ display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+.pm-back{ width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,248,231,0.12); cursor:pointer; border:none; color:var(--cream); flex-shrink:0; }
+.pm-back:hover{ background:rgba(255,248,231,0.22); }
+.pm-title{ font-size:19px; font-weight:600; }
+.pm-subtitle{ font-size:12.5px; opacity:.8; margin-top:2px; }
+
+.pm-body{ padding:16px 16px 90px; overflow-y:auto; height:calc(100% - 84px); }
+
+.pm-seal{ width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #D9B84A, var(--gold)); display:flex; align-items:center; justify-content:center; color:var(--maroon-deep); flex-shrink:0; box-shadow:0 3px 8px rgba(201,162,39,0.5); border:2px solid rgba(255,255,255,0.4); }
+
+.pm-card{ background:#fff; border-radius:20px; padding:16px; box-shadow:var(--shadow); border:1px solid var(--line); margin-bottom:14px; }
+.pm-menu-item{ display:flex; align-items:center; gap:14px; background:#fff; border-radius:18px; padding:14px 16px; box-shadow:var(--shadow); border:1px solid var(--line); margin-bottom:12px; cursor:pointer; transition:transform .12s, box-shadow .12s; }
+.pm-menu-item:hover{ transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+.pm-menu-icon{ width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pm-menu-label{ font-weight:600; font-size:15px; }
+.pm-menu-sub{ font-size:12px; color:var(--ink-soft); margin-top:1px; }
+
+.pm-stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.pm-stat-card{ border-radius:18px; padding:14px; color:#fff; position:relative; overflow:hidden; box-shadow:var(--shadow); }
+.pm-stat-card .n{ font-size:20px; font-weight:700; font-family:'JetBrains Mono',monospace; margin-top:6px; }
+.pm-stat-card .l{ font-size:11.5px; opacity:.9; font-weight:500; }
+
+.pm-field{ margin-bottom:14px; }
+.pm-label{ font-size:12.5px; font-weight:600; color:var(--maroon-deep); margin-bottom:6px; display:block; }
+.pm-input, .pm-select, .pm-textarea{ width:100%; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:12px 14px; font-size:14.5px; color:var(--ink); font-family:'Inter',sans-serif; outline:none; }
+.pm-input:focus, .pm-select:focus, .pm-textarea:focus{ border-color:var(--maroon); box-shadow:0 0 0 3px rgba(128,0,0,0.1); }
+.pm-country-select{ border:1.8px solid var(--maroon); border-radius:14px; padding:11px 10px; font-weight:700; color:var(--maroon-deep); background:#fff; box-shadow:0 2px 6px rgba(128,0,0,0.08); }
+.pm-country-select:focus{ box-shadow:0 0 0 3px rgba(128,0,0,0.15); }
+.pm-textarea{ resize:vertical; min-height:70px; }
+.pm-readonly{ background:var(--cream-deep); color:var(--maroon-deep); font-weight:700; }
+
+.pm-btn{ border:none; border-radius:14px; padding:14px 18px; font-weight:600; font-size:14.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+.pm-btn:active{ transform:scale(0.98); }
+.pm-btn-primary{ background:linear-gradient(135deg,var(--maroon),var(--maroon-deep)); color:#fff; box-shadow:0 6px 16px rgba(128,0,0,0.3); }
+.pm-btn-outline{ background:#fff; color:var(--maroon); border:1.5px solid var(--maroon); }
+.pm-btn-ghost{ background:var(--cream-deep); color:var(--maroon-deep); }
+.pm-btn-sm{ padding:9px 12px; font-size:13px; border-radius:11px; width:auto; }
+.pm-btn-row{ display:flex; gap:10px; }
+.pm-btn-row .pm-btn{ flex:1; }
+.pm-btn-danger{ background:#FBEAEA; color:var(--danger); }
+
+.pm-bottomnav{ position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:8px 4px 10px; box-shadow:0 -6px 18px rgba(92,0,0,0.08); }
+.pm-nav-btn{ display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; cursor:pointer; color:var(--ink-soft); font-size:10.5px; font-weight:600; padding:4px 8px; border-radius:10px; }
+.pm-nav-btn.active{ color:var(--maroon); }
+
+.pm-passenger-row{ display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px; padding:12px; box-shadow:var(--shadow); border:1px solid var(--line); margin-bottom:10px; cursor:pointer; }
+.pm-avatar{ width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0; border:2px solid var(--cream-deep); background:var(--cream-deep); }
+.pm-avatar-fallback{ width:48px; height:48px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,var(--maroon),var(--maroon-deep)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-family:'Fraunces',serif; }
+.pm-badge{ font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:999px; display:inline-block; white-space:nowrap; }
+.pm-badge-due{ background:#FBEAEA; color:var(--danger); }
+.pm-badge-clear{ background:#E7F4EC; color:var(--success); }
+.pm-serial{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-soft); background:var(--cream-deep); padding:2px 7px; border-radius:7px; font-weight:600; }
+
+.pm-toolbar{ display:flex; gap:8px; margin-bottom:14px; }
+.pm-search-box{ flex:1; display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:0 12px; }
+.pm-search-box input{ border:none; outline:none; padding:11px 0; font-size:14px; width:100%; background:transparent; }
+.pm-icon-btn{ width:42px; height:42px; border-radius:12px; border:1.5px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--maroon); flex-shrink:0; }
+.pm-icon-btn.on{ background:var(--maroon); color:#fff; border-color:var(--maroon); }
+
+.pm-fab{ position:absolute; bottom:78px; right:18px; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--maroon),var(--maroon-deep)); color:#fff; border:none; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(128,0,0,0.4); cursor:pointer; z-index:5; }
+
+.pm-modal-backdrop{ position:absolute; inset:0; background:rgba(43,24,16,0.55); display:flex; align-items:flex-end; justify-content:center; z-index:50; border-radius:28px; }
+.pm-modal{ background:#fff; width:100%; border-radius:24px 24px 0 0; padding:20px; max-height:88%; overflow-y:auto; box-shadow:0 -10px 30px rgba(0,0,0,0.2); }
+.pm-modal-handle{ width:40px; height:4px; background:var(--line); border-radius:99px; margin:0 auto 14px; }
+
+.pm-photo-upload{ display:flex; gap:10px; justify-content:center; }
+.pm-photo-upload .pm-photo-box{ flex:0 0 88px; width:88px; }
+.pm-photo-box{ flex:1; aspect-ratio:1; border-radius:16px; border:2px dashed var(--line); background:var(--cream-deep); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; color:var(--ink-soft); font-size:11px; font-weight:600; overflow:hidden; position:relative; text-align:center; }
+.pm-photo-box img{ width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+.pm-photo-box input{ display:none; }
+
+.pm-toast{ position:absolute; top:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:99px; font-size:13px; font-weight:500; z-index:100; box-shadow:var(--shadow-lg); display:flex; align-items:center; gap:8px; opacity:0; pointer-events:none; transition:opacity .2s; }
+.pm-toast.show{ opacity:1; }
+
+.pm-summary-row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px; gap:10px; }
+.pm-summary-row:last-child{ border-bottom:none; }
+.pm-summary-row .v{ font-family:'JetBrains Mono',monospace; font-weight:600; text-align:right; }
+
+.pm-lock-screen{ position:absolute; inset:0; background:linear-gradient(160deg,var(--maroon),var(--maroon-deep)); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:200; color:#fff; padding:30px; border-radius:28px; }
+.pm-pin-dots{ display:flex; gap:14px; margin:22px 0; justify-content:center; }
+.pm-pin-dot{ width:14px; height:14px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.6); }
+.pm-pin-dot.filled{ background:#fff; }
+.pm-keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:100%; max-width:260px; margin:0 auto; }
+.pm-key{ aspect-ratio:1; border-radius:50%; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:20px; font-weight:600; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.pm-key.light{ background:var(--cream-deep); color:var(--maroon); border:1px solid var(--line); }
+
+.pm-bar-chart{ display:flex; align-items:flex-end; gap:10px; height:160px; padding-top:10px; overflow-x:auto; }
+.pm-bar-group{ display:flex; flex-direction:column; align-items:center; gap:4px; min-width:54px; }
+.pm-bars{ display:flex; align-items:flex-end; gap:3px; height:120px; }
+.pm-bars div{ width:10px; border-radius:3px 3px 0 0; }
+.pm-bar-month{ font-size:10px; color:var(--ink-soft); font-weight:600; }
+.pm-legend{ display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--ink-soft); flex-wrap:wrap; }
+.pm-legend span{ display:inline-flex; align-items:center; gap:5px; }
+.pm-legend i{ width:9px; height:9px; border-radius:2px; display:inline-block; }
+
+svg.ic{ width:1em; height:1em; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px; }
+
+@media print{
+  @page{ size:A4; margin:10mm; }
+  html,body{ background:#fff !important; }
+  body *{ visibility:hidden; }
+  #pm-print-area, #pm-print-area *{ visibility:visible; }
+  #pm-root{ position:static !important; overflow:visible !important; height:auto !important; max-width:none !important; width:auto !important; margin:0 !important; border-radius:0 !important; box-shadow:none !important; border:none !important; }
+  #pm-print-area{ position:absolute; top:0; left:0; width:100% !important; display:block !important; }
+  #pm-print-area .pm-print-page{ width:100%; max-width:190mm; margin:0 auto; box-sizing:border-box; }
+}
+</style>
+</head>
+<body>
+<div id="pm-root"></div>
+
+<script>
+if(!window.storage){
+  window.storage = {
+    async get(key, shared){
+      const raw = localStorage.getItem('pm_'+key);
+      if(raw===null) return null;
+      return { key, value: raw, shared: !!shared };
+    },
+    async set(key, value, shared){
+      localStorage.setItem('pm_'+key, value);
+      return { key, value, shared: !!shared };
+    },
+    async delete(key, shared){
+      localStorage.removeItem('pm_'+key);
+      return { key, deleted:true, shared: !!shared };
+    },
+    async list(prefix, shared){
+      const keys = Object.keys(localStorage).filter(k=>k.startsWith('pm_'+(prefix||''))).map(k=>k.slice(3));
+      return { keys, prefix, shared: !!shared };
+    }
+  };
+}
+/* ============================ ICONS ============================ */
+const ICONS = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  chart: '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M6 17h12v5H6z"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5L15.4 6.5M8.6 13.5l6.8 4"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  upload: '<path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/>',
+  download: '<path d="M12 4v12"/><path d="M6 12l6 6 6-6"/><path d="M4 20h16"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16" r="0.3" fill="currentColor"/>',
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  building: '<rect x="4" y="3" width="16" height="18"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/>',
+  arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  fingerprint: '<path d="M12 2a7 7 0 00-7 7c0 1.7.4 2.9 1 4"/><path d="M12 5a5 5 0 00-5 5c0 3-1 6-2 7"/><path d="M12 5a5 5 0 015 5c0 2 .3 5 1.5 7"/><path d="M8 21c1-1.5 1.5-3.5 1.5-6a2.5 2.5 0 015 0c0 1 0 2 .3 3"/><path d="M12 9a3 3 0 00-3 3c0 3.5-.7 5.5-1.5 7"/><path d="M15.5 19c.8-1.5 1-3 1-5.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>',
+  scan: '<path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/><path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/><line x1="4" y1="12" x2="20" y2="12"/>',
+};
+function ic(name, size=18){ return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}">${ICONS[name]||''}</svg>`; }
+
+/* ============================ I18N ============================ */
+const I18N = {
+  en: {
+    appSubtitle:'Passenger Management System', totalDue:'Total Due', totalPassengers:'Total Passengers',
+    searchPassenger:'Search Passenger', findByName:'Find by name or mobile', addNewPassenger:'Add New Passenger', createNewRecord:'Create a new record',
+    home:'Home', database:'Database', viewDatabase:'View Database', reports:'Reports', settings:'Settings',
+    addTitle:'Add New Passenger', editTitle:'Edit Passenger',
+    contactAmount:'Contact Amount', jobSalary:'Job Salary', advanceAmount:'Advance Amount', remainingDueAuto:'Remaining Due (auto)',
+    amountInWords:'Amount in Words', currency:'Currency', taka:'Taka (৳)', riyal:'Riyal (﷼)',
+    passengerName:'Passenger Name', fathersName:"Father's Name", mobile:'Mobile Number', passportNumber:'Passport Number', notes:'Notes', date:'Date',
+    referenceName:'Reference Name', referenceMobile:'Reference Mobile No', country:'Country',
+    save:'Save', cancel:'Cancel', searchPlaceholder:'Search by name or mobile...',
+    reportsDashboard:'Reports & Dashboard', totalsChartsTrends:'Totals, charts & trends', companySecBackup:'Company, security & backup',
+    grandTotals:'Grand totals and monthly trends', totalContactAmount:'Total Contact Amount', totalSalary:'Total Salary', totalAdvance:'Total Advance', totalDue2:'Total Due',
+    monthlyChart:'Monthly Collection / Salary / Due', advanceCollected:'Advance Collected', due:'Due',
+    companyName:'Company Name', logo:'Logo', uploadLogo:'Upload logo', security:'Security', pinAppLock:'PIN App Lock', enabled:'Enabled', setPin:'Set PIN',
+    fingerprintLock:'Fingerprint / Face Unlock', fingerprintOn:'Enabled', fingerprintOff:'Enable', fingerprintUnsupported:'Biometric unlock is not supported on this device or browser.',
+    backupRestore:'Backup & Restore', export:'Export', restore:'Restore', saveSettings:'Save Settings',
+    all:'All', dueF:'Due', cleared:'Cleared', highestDueFirst:'Highest due first', fullyCleared:'Fully Cleared',
+    advancePaid:'Advance Paid', remainingDue:'Remaining Due', enterPin:'Enter PIN to continue', useFingerprint:'Use Fingerprint / Face',
+    setPin4:'Set a 4-digit PIN', confirmPin:'Confirm your PIN',
+  },
+  bn: {
+    appSubtitle:'প্যাসেঞ্জার ম্যানেজমেন্ট সিস্টেম', totalDue:'মোট বকেয়া', totalPassengers:'মোট যাত্রী',
+    searchPassenger:'যাত্রী খুঁজুন', findByName:'নাম বা মোবাইল দিয়ে খুঁজুন', addNewPassenger:'নতুন যাত্রী যোগ করুন', createNewRecord:'নতুন রেকর্ড তৈরি করুন',
+    home:'হোম', database:'ডাটাবেস', viewDatabase:'ডাটাবেস দেখুন', reports:'রিপোর্ট', settings:'সেটিংস',
+    addTitle:'নতুন যাত্রী যোগ করুন', editTitle:'যাত্রীর তথ্য সম্পাদনা',
+    contactAmount:'চুক্তির পরিমাণ', jobSalary:'চাকরির বেতন', advanceAmount:'অগ্রিম পরিমাণ', remainingDueAuto:'অবশিষ্ট বকেয়া (স্বয়ংক্রিয়)',
+    amountInWords:'কথায় পরিমাণ', currency:'মুদ্রা', taka:'টাকা (৳)', riyal:'রিয়াল (﷼)',
+    passengerName:'যাত্রীর নাম', fathersName:'পিতার নাম', mobile:'মোবাইল নম্বর', passportNumber:'পাসপোর্ট নম্বর', notes:'মন্তব্য', date:'তারিখ',
+    referenceName:'রেফারেন্স নাম', referenceMobile:'রেফারেন্স মোবাইল নম্বর', country:'দেশ',
+    save:'সংরক্ষণ করুন', cancel:'বাতিল', searchPlaceholder:'নাম বা মোবাইল দিয়ে খুঁজুন...',
+    reportsDashboard:'রিপোর্ট ও ড্যাশবোর্ড', totalsChartsTrends:'মোট হিসাব, চার্ট ও প্রবণতা', companySecBackup:'কোম্পানি, নিরাপত্তা ও ব্যাকআপ',
+    grandTotals:'সর্বমোট হিসাব ও মাসিক প্রবণতা', totalContactAmount:'মোট চুক্তির পরিমাণ', totalSalary:'মোট বেতন', totalAdvance:'মোট অগ্রিম', totalDue2:'মোট বকেয়া',
+    monthlyChart:'মাসিক আদায় / বেতন / বকেয়া', advanceCollected:'অগ্রিম আদায়', due:'বকেয়া',
+    companyName:'কোম্পানির নাম', logo:'লোগো', uploadLogo:'লোগো আপলোড করুন', security:'নিরাপত্তা', pinAppLock:'পিন অ্যাপ লক', enabled:'সক্রিয়', setPin:'পিন সেট করুন',
+    fingerprintLock:'ফিঙ্গারপ্রিন্ট / ফেস আনলক', fingerprintOn:'সক্রিয়', fingerprintOff:'চালু করুন', fingerprintUnsupported:'এই ডিভাইস বা ব্রাউজারে বায়োমেট্রিক আনলক সমর্থিত নয়।',
+    backupRestore:'ব্যাকআপ ও রিস্টোর', export:'এক্সপোর্ট', restore:'রিস্টোর', saveSettings:'সেটিংস সংরক্ষণ করুন',
+    all:'সব', dueF:'বকেয়া', cleared:'পরিশোধিত', highestDueFirst:'সর্বোচ্চ বকেয়া আগে', fullyCleared:'সম্পূর্ণ পরিশোধিত',
+    advancePaid:'অগ্রিম প্রদত্ত', remainingDue:'অবশিষ্ট বকেয়া', enterPin:'চালিয়ে যেতে পিন দিন', useFingerprint:'ফিঙ্গারপ্রিন্ট / ফেস ব্যবহার করুন',
+    setPin4:'৪-সংখ্যার পিন সেট করুন', confirmPin:'আপনার পিন নিশ্চিত করুন',
+  },
+};
+function t(key){ const lang = (state.settings && state.settings.lang) || 'en'; return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+
+/* ============================ STATE ============================ */
+let state = {
+  view: 'home',
+  passengers: [],
+  settings: { companyName: "Md. Abdul Motin", logo: "", pin: "", lockEnabled: false, lang: 'en', biometricEnabled: false, biometricCredId: '', autoBackupEnabled: false, lastAutoBackup: null },
+  autoBackupMeta: [],
+  selectedId: null,
+  locked: false,
+  ready: false,
+  listQuery: '', listFilter: 'all', listSort: 'date_desc', showListFilter: false,
+  formDraft: null, formEditingId: null, cameraStream: null,
+  pinSetup: null, // {step, temp}
+  lockBuf: '',
+  reportPeriod: 'daily', reportDate: '', reportMonth: '', reportYear: '', reportFrom: '', reportTo: '',
+  printTarget: 'report',
+  cashOut: [], showCashOutModal: false, cashOutDraft: null,
+  cashIn: [], showCashInModal: false, cashInDraft: null,
+};
+
+const root = document.getElementById('pm-root');
+
+function fmt(n){ return "৳" + Number(n||0).toLocaleString('en-BD'); }
+const CURRENCIES = [
+  {code:'BDT', symbol:'৳', name:'Bangladeshi Taka'},
+  {code:'SAR', symbol:'﷼', name:'Saudi Riyal'},
+  {code:'USD', symbol:'$', name:'US Dollar'},
+  {code:'EUR', symbol:'€', name:'Euro'},
+  {code:'GBP', symbol:'£', name:'British Pound'},
+  {code:'AED', symbol:'د.إ', name:'UAE Dirham'},
+  {code:'QAR', symbol:'﷼', name:'Qatari Riyal'},
+  {code:'KWD', symbol:'د.ك', name:'Kuwaiti Dinar'},
+  {code:'OMR', symbol:'﷼', name:'Omani Rial'},
+  {code:'BHD', symbol:'.د.ب', name:'Bahraini Dinar'},
+  {code:'JOD', symbol:'د.ا', name:'Jordanian Dinar'},
+  {code:'IQD', symbol:'ع.د', name:'Iraqi Dinar'},
+  {code:'LYD', symbol:'ل.د', name:'Libyan Dinar'},
+  {code:'EGP', symbol:'E£', name:'Egyptian Pound'},
+  {code:'TRY', symbol:'₺', name:'Turkish Lira'},
+  {code:'MYR', symbol:'RM', name:'Malaysian Ringgit'},
+  {code:'SGD', symbol:'S$', name:'Singapore Dollar'},
+  {code:'INR', symbol:'₹', name:'Indian Rupee'},
+  {code:'PKR', symbol:'₨', name:'Pakistani Rupee'},
+  {code:'NPR', symbol:'₨', name:'Nepalese Rupee'},
+  {code:'LKR', symbol:'₨', name:'Sri Lankan Rupee'},
+  {code:'IDR', symbol:'Rp', name:'Indonesian Rupiah'},
+  {code:'PHP', symbol:'₱', name:'Philippine Peso'},
+  {code:'THB', symbol:'฿', name:'Thai Baht'},
+  {code:'AUD', symbol:'A$', name:'Australian Dollar'},
+  {code:'CAD', symbol:'C$', name:'Canadian Dollar'},
+  {code:'NZD', symbol:'NZ$', name:'New Zealand Dollar'},
+  {code:'JPY', symbol:'¥', name:'Japanese Yen'},
+  {code:'CNY', symbol:'¥', name:'Chinese Yuan'},
+  {code:'HKD', symbol:'HK$', name:'Hong Kong Dollar'},
+  {code:'KRW', symbol:'₩', name:'South Korean Won'},
+  {code:'ZAR', symbol:'R', name:'South African Rand'},
+  {code:'RUB', symbol:'₽', name:'Russian Ruble'},
+  {code:'CHF', symbol:'Fr', name:'Swiss Franc'},
+  {code:'SEK', symbol:'kr', name:'Swedish Krona'},
+  {code:'BRL', symbol:'R$', name:'Brazilian Real'},
+];
+const CUR_SYMBOL = Object.fromEntries(CURRENCIES.map(c=>[c.code, c.symbol]));
+function fmtCur(n, cur){ return (CUR_SYMBOL[cur]||'৳') + Number(n||0).toLocaleString('en-BD'); }
+function currencyOptions(selected){
+  return CURRENCIES.map(c=>`<option value="${c.code}" ${selected===c.code?'selected':''}>${c.name} (${c.symbol})</option>`).join('');
+}
+const COUNTRIES = [
+  {name:'Bangladesh', dial:'+880', flag:'🇧🇩'},
+  {name:'Saudi Arabia', dial:'+966', flag:'🇸🇦'},
+  {name:'United Arab Emirates', dial:'+971', flag:'🇦🇪'},
+  {name:'Qatar', dial:'+974', flag:'🇶🇦'},
+  {name:'Kuwait', dial:'+965', flag:'🇰🇼'},
+  {name:'Oman', dial:'+968', flag:'🇴🇲'},
+  {name:'Bahrain', dial:'+973', flag:'🇧🇭'},
+  {name:'Jordan', dial:'+962', flag:'🇯🇴'},
+  {name:'Iraq', dial:'+964', flag:'🇮🇶'},
+  {name:'Libya', dial:'+218', flag:'🇱🇾'},
+  {name:'Egypt', dial:'+20', flag:'🇪🇬'},
+  {name:'Turkey', dial:'+90', flag:'🇹🇷'},
+  {name:'Malaysia', dial:'+60', flag:'🇲🇾'},
+  {name:'Singapore', dial:'+65', flag:'🇸🇬'},
+  {name:'India', dial:'+91', flag:'🇮🇳'},
+  {name:'Pakistan', dial:'+92', flag:'🇵🇰'},
+  {name:'Nepal', dial:'+977', flag:'🇳🇵'},
+  {name:'Sri Lanka', dial:'+94', flag:'🇱🇰'},
+  {name:'Indonesia', dial:'+62', flag:'🇮🇩'},
+  {name:'Philippines', dial:'+63', flag:'🇵🇭'},
+  {name:'Thailand', dial:'+66', flag:'🇹🇭'},
+  {name:'United Kingdom', dial:'+44', flag:'🇬🇧'},
+  {name:'United States', dial:'+1', flag:'🇺🇸'},
+  {name:'Canada', dial:'+1', flag:'🇨🇦'},
+  {name:'Australia', dial:'+61', flag:'🇦🇺'},
+  {name:'Germany', dial:'+49', flag:'🇩🇪'},
+  {name:'France', dial:'+33', flag:'🇫🇷'},
+  {name:'Italy', dial:'+39', flag:'🇮🇹'},
+  {name:'South Africa', dial:'+27', flag:'🇿🇦'},
+  {name:'Japan', dial:'+81', flag:'🇯🇵'},
+  {name:'South Korea', dial:'+82', flag:'🇰🇷'},
+  {name:'China', dial:'+86', flag:'🇨🇳'},
+];
+function countryOptions(selected){
+  return COUNTRIES.map(c=>`<option value="${c.dial}" ${selected===c.dial?'selected':''}>${c.flag} ${c.name} (${c.dial})</option>`).join('');
+}
+function countryNameOptions(selected){
+  return COUNTRIES.map(c=>`<option value="${c.name}" ${selected===c.name?'selected':''}>${c.flag} ${c.name}</option>`).join('');
+}
+function countryFlagLabel(name){
+  const c = COUNTRIES.find(x=>x.name===name);
+  return c ? `${c.flag} ${c.name}` : '';
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function emptyForm(){ return { name:"", country:"Bangladesh", fatherName:"", mobile:"", contactAmount:"", jobSalary:"", salaryCurrency:"BDT", advanceAmount:"", advancePaymentMethod:"Cash", advanceEntries:[{id:1,amount:"",method:"Cash"}], passportNumber:"", passportImage:"", passportImageType:"", passportImageName:"", photo:"", referenceName:"", referenceMobile:"", date:todayISO(), notes:"" }; }
+function normalizeAdvanceEntries(f){
+  if(!Array.isArray(f.advanceEntries) || f.advanceEntries.length===0){
+    f.advanceEntries = [{id:1, amount:f.advanceAmount||"", method:f.advancePaymentMethod||"Cash"}];
+  }
+  return f.advanceEntries;
+}
+function advanceEntriesTotal(entries){
+  return (entries||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+}
+
+/* ============================ AMOUNT IN WORDS ============================ */
+const EN_ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+const EN_TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+function enTwoDigit(n){
+  if(n<20) return EN_ONES[n];
+  return EN_TENS[Math.floor(n/10)] + (n%10? ' '+EN_ONES[n%10] : '');
+}
+function enThreeDigit(n){
+  const h = Math.floor(n/100), r = n%100;
+  return (h? EN_ONES[h]+' Hundred'+(r?' ':'') : '') + (r? enTwoDigit(r) : '');
+}
+function numberToWordsEN(num){
+  num = Math.round(Math.abs(Number(num||0)));
+  if(num===0) return 'Zero';
+  const crore = Math.floor(num/10000000); num%=10000000;
+  const lakh = Math.floor(num/100000); num%=100000;
+  const thousand = Math.floor(num/1000); num%=1000;
+  const rest = num;
+  let parts = [];
+  if(crore) parts.push(enThreeDigit(crore)+' Crore');
+  if(lakh) parts.push(enThreeDigit(lakh)+' Lakh');
+  if(thousand) parts.push(enThreeDigit(thousand)+' Thousand');
+  if(rest) parts.push(enThreeDigit(rest));
+  return parts.join(' ');
+}
+const BN_ONES = ['','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোল','সতেরো','আঠারো','ঊনিশ'];
+const BN_TENS = ['','','বিশ','ত্রিশ','চল্লিশ','পঞ্চাশ','ষাট','সত্তর','আশি','নব্বই'];
+function bnTwoDigit(n){
+  if(n<20) return BN_ONES[n];
+  const tt = Math.floor(n/10), o = n%10;
+  return o? BN_TENS[tt]+' '+BN_ONES[o] : BN_TENS[tt];
+}
+function bnThreeDigit(n){
+  const h = Math.floor(n/100), r = n%100;
+  return (h? BN_ONES[h]+' শত'+(r?' ':'') : '') + (r? bnTwoDigit(r) : '');
+}
+function numberToWordsBN(num){
+  num = Math.round(Math.abs(Number(num||0)));
+  if(num===0) return 'শূন্য';
+  const crore = Math.floor(num/10000000); num%=10000000;
+  const lakh = Math.floor(num/100000); num%=100000;
+  const thousand = Math.floor(num/1000); num%=1000;
+  const rest = num;
+  let parts = [];
+  if(crore) parts.push(bnThreeDigit(crore)+' কোটি');
+  if(lakh) parts.push(bnThreeDigit(lakh)+' লক্ষ');
+  if(thousand) parts.push(bnThreeDigit(thousand)+' হাজার');
+  if(rest) parts.push(bnThreeDigit(rest));
+  return parts.join(' ');
+}
+function amountInWords(num, cur){
+  const lang = (state.settings && state.settings.lang) || 'en';
+  const isNeg = Number(num||0) < 0;
+  const curNameEn = cur==='SAR' ? 'Riyal' : 'Taka';
+  const curNameBn = cur==='SAR' ? 'রিয়াল' : 'টাকা';
+  if(lang==='bn'){
+    return (isNeg?'ঋণাত্মক ':'') + numberToWordsBN(num) + ' ' + curNameBn + ' মাত্র';
+  }
+  return (isNeg?'Negative ':'') + numberToWordsEN(num) + ' ' + curNameEn + ' Only';
+}
+
+async function loadData(){
+  try{ const p = await window.storage.get('passengers', false); state.passengers = p ? JSON.parse(p.value) : []; }catch(e){ state.passengers = []; }
+  try{
+    const s = await window.storage.get('settings', false);
+    if(s){ state.settings = JSON.parse(s.value); if(state.settings.lockEnabled && state.settings.pin) state.locked = true; }
+  }catch(e){}
+  try{ const c = await window.storage.get('cashout', false); state.cashOut = c ? JSON.parse(c.value) : []; }catch(e){ state.cashOut = []; }
+  try{ const ci = await window.storage.get('cashin', false); state.cashIn = ci ? JSON.parse(ci.value) : []; }catch(e){ state.cashIn = []; }
+  try{ const m = await window.storage.get('autobackup_meta', false); state.autoBackupMeta = m ? JSON.parse(m.value) : []; }catch(e){ state.autoBackupMeta = []; }
+  state.ready = true;
+  render();
+}
+
+async function persistPassengers(list){
+  state.passengers = list;
+  try{ await window.storage.set('passengers', JSON.stringify(list), false); }catch(e){ toast('Save failed — storage error'); }
+  performAutoBackup();
+}
+async function persistSettings(s){
+  state.settings = s;
+  try{ await window.storage.set('settings', JSON.stringify(s), false); }catch(e){ toast('Save failed — storage error'); }
+}
+async function persistCashOut(list){
+  state.cashOut = list;
+  try{ await window.storage.set('cashout', JSON.stringify(list), false); }catch(e){ toast('Save failed — storage error'); }
+  performAutoBackup();
+}
+async function persistCashIn(list){
+  state.cashIn = list;
+  try{ await window.storage.set('cashin', JSON.stringify(list), false); }catch(e){ toast('Save failed — storage error'); }
+  performAutoBackup();
+}
+
+/* ---- auto backup (rotating, keeps last 5 snapshots) ---- */
+async function performAutoBackup(){
+  if(!state.settings || !state.settings.autoBackupEnabled) return;
+  try{
+    const ts = new Date().toISOString();
+    const snapshot = { ts, passengers: state.passengers, settings: state.settings, cashIn: state.cashIn, cashOut: state.cashOut };
+    const key = 'autobackup_'+Date.now();
+    await window.storage.set(key, JSON.stringify(snapshot), false);
+    let meta = Array.isArray(state.autoBackupMeta) ? [...state.autoBackupMeta] : [];
+    meta.unshift({key, ts});
+    while(meta.length>5){
+      const old = meta.pop();
+      try{ await window.storage.delete(old.key, false); }catch(e){}
+    }
+    state.autoBackupMeta = meta;
+    await window.storage.set('autobackup_meta', JSON.stringify(meta), false);
+    state.settings.lastAutoBackup = ts;
+    await window.storage.set('settings', JSON.stringify(state.settings), false);
+  }catch(e){}
+}
+async function toggleAutoBackup(){
+  state.settings.autoBackupEnabled = !state.settings.autoBackupEnabled;
+  await persistSettings(state.settings);
+  if(state.settings.autoBackupEnabled){ await performAutoBackup(); toast('Auto Backup enabled'); }
+  else toast('Auto Backup disabled');
+  render();
+}
+async function restoreAutoBackup(key){
+  try{
+    const r = await window.storage.get(key, false);
+    if(!r){ toast('Backup not found'); return; }
+    const data = JSON.parse(r.value);
+    if(data.passengers) await persistPassengers(data.passengers);
+    if(data.cashIn) await persistCashIn(data.cashIn);
+    if(data.cashOut) await persistCashOut(data.cashOut);
+    if(data.settings) await persistSettings(data.settings);
+    toast('Restored from auto-backup ('+new Date(data.ts).toLocaleString()+')');
+    render();
+  }catch(e){ toast('Could not restore this backup'); }
+}
+async function downloadAutoBackup(key){
+  try{
+    const r = await window.storage.get(key, false);
+    if(!r){ toast('Backup not found'); return; }
+    const blob = new Blob([r.value], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'auto_backup_'+key.replace('autobackup_','')+'.json'; a.click();
+    URL.revokeObjectURL(url);
+  }catch(e){ toast('Download failed'); }
+}
+
+let toastTimer;
+function toast(msg){
+  let t = document.querySelector('.pm-toast');
+  if(!t){ t = document.createElement('div'); t.className='pm-toast'; root.appendChild(t); }
+  t.innerHTML = ic('check',15) + msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function goto(view, id){
+  if(id !== undefined) state.selectedId = id;
+  state.view = view;
+  state.showListFilter = false;
+  render();
+}
+
+function totals(){
+  return state.passengers.reduce((a,p)=>({
+    contact: a.contact + Number(p.contactAmount||0),
+    salary: a.salary + Number(p.jobSalary||0),
+    advance: a.advance + Number(p.advanceAmount||0),
+    due: a.due + Number(p.remainingDue||0),
+  }), {contact:0,salary:0,advance:0,due:0});
+}
+
+function cashInEntries(){
+  const auto = [];
+  state.passengers.forEach(p=>{
+    const entries = Array.isArray(p.advanceEntries) && p.advanceEntries.length
+      ? p.advanceEntries
+      : [{amount:p.advanceAmount, method:p.advancePaymentMethod||'Cash'}];
+    entries.forEach((e,i)=>{
+      const amt = Number(e.amount||0);
+      if(amt>0 && (e.method||'Cash')==='Cash'){
+        auto.push({ id:'in-'+p.id+'-'+i, date:p.date, note:'Advance from '+(p.name||'Passenger'), amount:amt, auto:true });
+      }
+    });
+  });
+  const manual = state.cashIn.map(e=>({...e, auto:false}));
+  return [...auto, ...manual].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+}
+function cashOutEntries(){
+  return [...state.cashOut].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+}
+function cashBookTotals(){
+  const cashIn = cashInEntries().reduce((s,e)=>s+Number(e.amount||0),0);
+  const cashOut = cashOutEntries().reduce((s,e)=>s+Number(e.amount||0),0);
+  return { cashIn, cashOut, net: cashIn - cashOut };
+}
+function addCashOutEntry(){
+  const d = state.cashOutDraft;
+  if(!d || !d.amount || Number(d.amount)<=0){ toast('Enter a valid amount'); return; }
+  const entry = { id: Date.now(), date: d.date || todayISO(), note: d.note || '', amount: Number(d.amount) };
+  persistCashOut([...state.cashOut, entry]);
+  state.showCashOutModal = false;
+  state.cashOutDraft = null;
+  toast('Cash Out entry added');
+  render();
+}
+function deleteCashOutEntry(id){
+  persistCashOut(state.cashOut.filter(e=>e.id!==id));
+  render();
+}
+function addCashInEntry(){
+  const d = state.cashInDraft;
+  if(!d || !d.amount || Number(d.amount)<=0){ toast('Enter a valid amount'); return; }
+  const entry = { id: Date.now(), date: d.date || todayISO(), note: d.note || '', amount: Number(d.amount) };
+  persistCashIn([...state.cashIn, entry]);
+  state.showCashInModal = false;
+  state.cashInDraft = null;
+  toast('Cash In entry added');
+  render();
+}
+function deleteCashInEntry(id){
+  persistCashIn(state.cashIn.filter(e=>e.id!==id));
+  render();
+}
+
+function resizeImage(file, maxW, quality){
+  maxW = maxW||360; quality = quality||0.55;
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW/img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width*scale; canvas.height = img.height*scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function readFileAsDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================ SAVE / DELETE ============================ */
+function savePassengerFromForm(){
+  const f = state.formDraft;
+  if(!f.name.trim()){ alert('Passenger name is required.'); return; }
+  normalizeAdvanceEntries(f);
+  f.advanceEntries = f.advanceEntries.filter(e=>e.amount!=='' || e===f.advanceEntries[0]);
+  f.advanceAmount = advanceEntriesTotal(f.advanceEntries);
+  const methods = [...new Set(f.advanceEntries.filter(e=>Number(e.amount||0)>0).map(e=>e.method||'Cash'))];
+  f.advancePaymentMethod = methods.length ? methods.join(' + ') : (f.advanceEntries[0].method||'Cash');
+  const remainingDue = Number(f.contactAmount||0) - Number(f.advanceAmount||0);
+  if(state.formEditingId){
+    const list = state.passengers.map(p => p.id===state.formEditingId ? {...p,...f,remainingDue} : p);
+    persistPassengers(list);
+    toast('Passenger updated');
+    goto('detail', state.formEditingId);
+  } else {
+    const record = {...f, id: Date.now(), serial: state.passengers.length+1, remainingDue, createdAt: new Date().toISOString()};
+    persistPassengers([record, ...state.passengers]);
+    toast('Passenger saved');
+    goto('list');
+  }
+}
+function deletePassenger(id){
+  persistPassengers(state.passengers.filter(p=>p.id!==id));
+  toast('Passenger deleted');
+  goto('list');
+}
+
+/* ============================ RENDER ROOT ============================ */
+function render(){
+  if(!state.ready){ root.innerHTML = `<div style="padding:200px 40px;text-align:center;color:var(--maroon)">Loading…</div>`; return; }
+  let html = '';
+  if(state.view==='home') html = renderHome();
+  else if(state.view==='add') html = renderForm('Add New Passenger');
+  else if(state.view==='edit') html = renderForm('Edit Passenger');
+  else if(state.view==='list') html = renderList();
+  else if(state.view==='detail') html = renderDetail();
+  else if(state.view==='dashboard') html = renderDashboard();
+  else if(state.view==='settings') html = renderSettings();
+
+  const showNav = !['add','edit'].includes(state.view) && !state.locked;
+  html += showNav ? renderBottomNav() : '';
+  html += state.locked ? renderLockScreen() : '';
+  html += `<div class="pm-toast"></div>`;
+  root.innerHTML = html;
+  attachHandlers();
+}
+
+/* ============================ HOME ============================ */
+function renderHome(){
+  const tot = totals();
+  const cb = cashBookTotals();
+  const items = [
+    {label:t('searchPassenger'), sub:t('findByName'), icon:'search', view:'list', color:'var(--maroon)'},
+    {label:t('addNewPassenger'), sub:t('createNewRecord'), icon:'plus', view:'add', color:'var(--gold)'},
+    {label:t('viewDatabase'), sub: state.passengers.length+' passengers saved', icon:'database', view:'list', color:'var(--success)'},
+    {label:t('reportsDashboard'), sub:t('totalsChartsTrends'), icon:'chart', view:'dashboard', color:'var(--maroon-deep)'},
+  ];
+  return `
+  <div class="pm-topbar">
+    <div class="pm-topbar-row">
+      <label class="pm-seal" style="cursor:pointer;overflow:visible;position:relative" title="Tap to upload your logo">
+        <div style="width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center">
+          ${state.settings.logo ? `<img src="${state.settings.logo}" style="width:100%;height:100%;object-fit:cover"/>` : ic('building',20)}
+        </div>
+        <div style="position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:var(--maroon-deep);border:2px solid var(--cream);display:flex;align-items:center;justify-content:center;color:#fff">${ic('upload',9)}</div>
+        <input type="file" accept="image/*" class="file-input" data-field="logo" style="display:none"/>
+      </label>
+      <div style="flex:1">
+        <div class="pm-title pm-display">${esc(state.settings.companyName||'Md. Abdul Motin')}</div>
+        <div class="pm-subtitle">${t('appSubtitle')}</div>
+      </div>
+      <button class="pm-back" data-action="toggleLang" title="Bangla / English" style="font-weight:700;font-size:13px;width:auto;padding:0 10px;border-radius:18px">B/E</button>
+    </div>
+  </div>
+  <div class="pm-body">
+    <div class="pm-stat-grid">
+      <div class="pm-stat-card" style="background:linear-gradient(135deg,var(--maroon),var(--maroon-deep))">
+        ${ic('wallet',18)}<div class="n">${fmt(tot.due)}</div><div class="l">${t('totalDue')}</div>
+      </div>
+      <div class="pm-stat-card" style="background:linear-gradient(135deg,#C9A227,#A9841C)">
+        ${ic('user',18)}<div class="n">${state.passengers.length}</div><div class="l">${t('totalPassengers')}</div>
+      </div>
+      <div class="pm-stat-card" style="background:linear-gradient(135deg,var(--success),#1f5a3c)">
+        ${ic('wallet',18)}<div class="n">${fmt(cb.net)}</div><div class="l">Cash In (Net)</div>
+      </div>
+      <div class="pm-stat-card" style="background:linear-gradient(135deg,var(--danger),#7a1a15)">
+        ${ic('wallet',18)}<div class="n">${fmt(cb.cashOut)}</div><div class="l">Cash Out</div>
+      </div>
+    </div>
+    ${items.map(it=>`
+      <div class="pm-menu-item" data-goto="${it.view}">
+        <div class="pm-menu-icon" style="background:${it.color}1A;color:${it.color}">${ic(it.icon,20)}</div>
+        <div style="flex:1"><div class="pm-menu-label">${it.label}</div><div class="pm-menu-sub">${it.sub}</div></div>
+        ${ic('arrow',18)}
+      </div>`).join('')}
+  </div>`;
+}
+
+/* ============================ FORM ============================ */
+function renderForm(title){
+  if(!state.formDraft) state.formDraft = state.formEditingId ? {...state.passengers.find(p=>p.id===state.formEditingId)} : emptyForm();
+  const f = state.formDraft;
+  normalizeAdvanceEntries(f);
+  const advanceTotal = advanceEntriesTotal(f.advanceEntries);
+  const remainingDue = Number(f.contactAmount||0) - advanceTotal;
+  return `
+  <div class="pm-topbar">
+    <div class="pm-topbar-row">
+      <button class="pm-back" data-action="cancelForm">${ic('back',18)}</button>
+      <div><div class="pm-title pm-display">${title}</div><div class="pm-subtitle">Fields marked * are required</div></div>
+    </div>
+  </div>
+  <div class="pm-body">
+    <div class="pm-card">
+      <div class="pm-photo-upload">
+        <label class="pm-photo-box" data-action="openCamera">
+          ${f.photo ? `<img src="${f.photo}"/>` : ic('camera',18)+'<span style="font-size:10px">Camera</span>'}
+        </label>
+        <label class="pm-photo-box">
+          ${f.photo ? `<img src="${f.photo}"/>` : ic('image',18)+'<span style="font-size:10px">Gallery</span>'}
+          <input type="file" accept="image/*" data-field="photo" class="file-input"/>
+        </label>
+        <label class="pm-photo-box" data-action="openScanner">
+          ${ic('scan',18)}<span style="font-size:10px">Scan ID</span>
+        </label>
+      </div>
+    </div>
+    <div class="pm-field">
+      <label class="pm-label">${t('passengerName')} *</label>
+      <div style="display:flex;gap:8px">
+        <input class="pm-input" data-field="name" value="${esc(f.name)}" placeholder="Full name" style="flex:1"/>
+        <select class="pm-select pm-country-select" data-field="country" style="flex:0 0 140px">${countryNameOptions(f.country)}</select>
+      </div>
+    </div>
+    <div class="pm-field"><label class="pm-label">${t('fathersName')}</label><input class="pm-input" data-field="fatherName" value="${esc(f.fatherName)}" placeholder="Father's name"/></div>
+    <div class="pm-field"><label class="pm-label">${t('mobile')}</label><input class="pm-input" data-field="mobile" value="${esc(f.mobile)}" placeholder="01XXXXXXXXX"/></div>
+    <div class="pm-field">
+      <label class="pm-label">${t('referenceName')} &amp; ${t('referenceMobile')}</label>
+      <div style="display:flex;gap:8px">
+        <input class="pm-input" data-field="referenceName" value="${esc(f.referenceName)}" placeholder="Reference name" style="flex:1"/>
+        <input class="pm-input" data-field="referenceMobile" value="${esc(f.referenceMobile)}" placeholder="Reference mobile" style="flex:1"/>
+      </div>
+    </div>
+    <div class="pm-field"><label class="pm-label">${t('contactAmount')}</label><input class="pm-input" type="number" data-field="contactAmount" value="${esc(f.contactAmount)}" placeholder="0"/></div>
+    <div class="pm-field">
+      <label class="pm-label">${t('jobSalary')}</label>
+      <div style="display:flex;gap:8px">
+        <input class="pm-input" type="number" data-field="jobSalary" value="${esc(f.jobSalary)}" placeholder="0" style="flex:1"/>
+        <select class="pm-select" data-field="salaryCurrency" style="flex:0 0 150px">
+          ${currencyOptions(f.salaryCurrency)}
+        </select>
+      </div>
+    </div>
+    <div class="pm-field">
+      <label class="pm-label" style="display:flex;justify-content:space-between;align-items:center">
+        <span>${t('advanceAmount')}</span>
+        <span class="pm-mono" style="font-weight:700;color:var(--maroon-deep);font-size:12.5px">Total: ${fmt(advanceTotal)}</span>
+      </label>
+      <div id="pm-advance-rows">
+        ${f.advanceEntries.map((e,i)=>`
+        <div class="pm-adv-row" data-adv-idx="${i}" style="display:flex;gap:8px;margin-bottom:8px">
+          <input class="pm-input" type="number" data-adv-key="amount" value="${esc(e.amount)}" placeholder="0" style="flex:1"/>
+          <select class="pm-select" data-adv-key="method" style="flex:0 0 108px">
+            <option value="Cash" ${e.method==='Cash'?'selected':''}>Cash</option>
+            <option value="bKash" ${e.method==='bKash'?'selected':''}>bKash</option>
+            <option value="Bank" ${e.method==='Bank'?'selected':''}>Bank</option>
+          </select>
+          ${i===0
+            ? `<div style="flex:0 0 42px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)" title="Base advance amount can't be removed">${ic('lock',16)}</div>`
+            : `<button type="button" class="pm-icon-btn" data-action="deleteAdvanceEntry" data-idx="${i}" style="flex:0 0 42px;color:var(--danger)">${ic('trash',16)}</button>`}
+        </div>`).join('')}
+      </div>
+      <button type="button" class="pm-btn pm-btn-outline pm-btn-sm" data-action="addAdvanceEntry" style="margin-top:2px">${ic('plus',15)} Add advance entry</button>
+    </div>
+    <div class="pm-field"><label class="pm-label">${t('remainingDueAuto')}</label><input id="pm-remaining-due" class="pm-input pm-readonly pm-mono" readonly value="${fmt(remainingDue)}"/></div>
+    <div class="pm-field"><label class="pm-label">${t('amountInWords')}</label><input id="pm-amount-words" class="pm-input pm-readonly" readonly style="font-size:12.5px" value="${amountInWords(remainingDue)}"/></div>
+    <div class="pm-field"><label class="pm-label">Passport Number (optional)</label><input class="pm-input" data-field="passportNumber" value="${esc(f.passportNumber)}" placeholder="e.g. BN0123456"/></div>
+    <div class="pm-field">
+      <label class="pm-label">Passport Photo Upload (PDF, JPG, JPEG)</label>
+      <label class="pm-photo-box" style="aspect-ratio:16/10">
+        ${f.passportImage ? (f.passportImageType==='pdf'
+          ? `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--maroon-deep)">${ic('upload',24)}<span style="font-size:11px;font-weight:700;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px">${esc(f.passportImageName||'passport.pdf')}</span></div>`
+          : `<img src="${f.passportImage}"/>`)
+          : ic('upload',20)+'<span>Upload PDF, JPG or JPEG</span>'}
+        <input type="file" accept="application/pdf,.pdf,image/jpeg,image/jpg,.jpg,.jpeg" data-field="passportImage" class="file-input"/>
+      </label>
+    </div>
+    <div class="pm-field"><label class="pm-label">${t('date')}</label><input class="pm-input" type="date" data-field="date" value="${f.date}"/></div>
+    <div class="pm-field"><label class="pm-label">${t('notes')}</label><textarea class="pm-textarea" data-field="notes" placeholder="Any additional notes...">${esc(f.notes)}</textarea></div>
+    <div class="pm-btn-row" style="margin-top:8px">
+      <button class="pm-btn pm-btn-ghost" data-action="cancelForm">${t('cancel')}</button>
+      <button class="pm-btn pm-btn-primary" data-action="saveForm">${ic('check',17)}${t('save')}</button>
+    </div>
+  </div>
+  ${state.cameraOpen ? renderCameraModal() : ''}
+  ${state.scannerOpen ? renderScannerModal() : ''}
+  `;
+}
+function renderCameraModal(){
+  return `<div class="pm-modal-backdrop"><div class="pm-modal" style="text-align:center">
+    <div class="pm-modal-handle"></div>
+    <video id="pm-video" autoplay playsinline style="width:100%;border-radius:16px;background:#000"></video>
+    <div class="pm-btn-row" style="margin-top:14px">
+      <button class="pm-btn pm-btn-ghost" data-action="closeCamera">Cancel</button>
+      <button class="pm-btn pm-btn-primary" data-action="captureCamera">${ic('camera',16)}Capture</button>
+    </div>
+  </div></div>`;
+}
+function renderScannerModal(){
+  return `<div class="pm-modal-backdrop"><div class="pm-modal" style="text-align:center">
+    <div class="pm-modal-handle"></div>
+    <div style="font-weight:700;margin-bottom:6px;color:var(--maroon-deep)">Scan Barcode / QR Code</div>
+    <div style="position:relative">
+      <video id="pm-scan-video" autoplay playsinline muted style="width:100%;border-radius:16px;background:#000"></video>
+      <div style="position:absolute;inset:12%;border:3px solid var(--gold);border-radius:14px;pointer-events:none"></div>
+    </div>
+    <div id="pm-scan-status" style="font-size:12px;color:var(--ink-soft);margin-top:10px">Point the camera at the barcode or QR code on the passport / ID.</div>
+    <div class="pm-btn-row" style="margin-top:12px">
+      <button class="pm-btn pm-btn-ghost" data-action="closeScanner">Cancel</button>
+    </div>
+  </div></div>`;
+}
+
+/* ============================ LIST ============================ */
+function renderList(){
+  let list = state.passengers.filter(p=>{
+    const s = state.listQuery.toLowerCase();
+    const match = !s || (p.name||'').toLowerCase().includes(s) || (p.fatherName||'').toLowerCase().includes(s) || (p.mobile||'').includes(s) || (p.passportNumber||'').toLowerCase().includes(s) || (p.referenceName||'').toLowerCase().includes(s) || (p.referenceMobile||'').includes(s);
+    if(!match) return false;
+    if(state.listFilter==='due') return Number(p.remainingDue)>0;
+    if(state.listFilter==='clear') return Number(p.remainingDue)<=0;
+    return true;
+  });
+  list = [...list].sort((a,b)=>{
+    if(state.listSort==='date_desc') return new Date(b.date)-new Date(a.date);
+    if(state.listSort==='date_asc') return new Date(a.date)-new Date(b.date);
+    if(state.listSort==='name_asc') return (a.name||'').localeCompare(b.name||'');
+    if(state.listSort==='due_desc') return Number(b.remainingDue)-Number(a.remainingDue);
+    return 0;
+  });
+  return `
+  <div class="pm-topbar">
+    <div class="pm-topbar-row">
+      <button class="pm-back" data-goto="home">${ic('back',18)}</button>
+      <div><div class="pm-title pm-display">Passenger Database</div><div class="pm-subtitle">${list.length} of ${state.passengers.length} shown</div></div>
+    </div>
+  </div>
+  <div class="pm-body">
+    <div class="pm-toolbar">
+      <div class="pm-search-box">${ic('search',16)}<input id="pm-search" placeholder="Search name, father, mobile, passport…" value="${esc(state.listQuery)}"/></div>
+      <button class="pm-icon-btn ${state.showListFilter?'on':''}" data-action="toggleFilter">${ic('chart',17)}</button>
+    </div>
+    ${state.showListFilter ? `
+    <div class="pm-card" style="display:flex;flex-direction:column;gap:12px">
+      <div><label class="pm-label">Filter</label>
+        <div class="pm-btn-row">
+          ${['all','due','clear'].map(fl=>`<button class="pm-btn pm-btn-sm ${state.listFilter===fl?'pm-btn-primary':'pm-btn-ghost'}" style="flex:1" data-action="setFilter" data-value="${fl}">${fl==='all'?t('all'):fl==='due'?t('dueF'):t('cleared')}</button>`).join('')}
+        </div>
+      </div>
+      <div><label class="pm-label">Sort by</label>
+        <select class="pm-select" id="pm-sort">
+          <option value="date_desc" ${state.listSort==='date_desc'?'selected':''}>Newest first</option>
+          <option value="date_asc" ${state.listSort==='date_asc'?'selected':''}>Oldest first</option>
+          <option value="name_asc" ${state.listSort==='name_asc'?'selected':''}>Name A-Z</option>
+          <option value="due_desc" ${state.listSort==='due_desc'?'selected':''}>${t('highestDueFirst')}</option>
+        </select>
+      </div>
+    </div>` : ''}
+    ${list.length===0 ? `<div class="pm-card" style="text-align:center;color:var(--ink-soft);padding:30px">${ic('alert',26)}<div style="margin-top:8px">No passengers found. Try adjusting your search or add a new one.</div></div>` : ''}
+    ${list.map(p=>`
+      <div class="pm-passenger-row" data-goto="detail" data-id="${p.id}">
+        ${p.photo ? `<img class="pm-avatar" src="${p.photo}"/>` : `<div class="pm-avatar-fallback">${esc((p.name||'?')[0]||'?').toUpperCase()}</div>`}
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;font-size:14.5px">${esc(p.name)}</span><span class="pm-serial">#${p.serial}</span></div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-top:2px">${esc(p.mobile||'No mobile')} • ${p.date}</div>
+        </div>
+        <span class="pm-badge ${Number(p.remainingDue)>0?'pm-badge-due':'pm-badge-clear'}">${Number(p.remainingDue)>0?fmt(p.remainingDue):t('cleared')}</span>
+      </div>`).join('')}
+  </div>
+  <button class="pm-fab" data-goto="add">${ic('plus',24)}</button>
+  `;
+}
+
+/* ============================ DETAIL ============================ */
+function renderDetail(){
+  const p = state.passengers.find(x=>x.id===state.selectedId);
+  if(!p) return `<div class="pm-body">Passenger not found.</div>`;
+  return `
+  <div class="pm-topbar">
+    <div class="pm-topbar-row">
+      <button class="pm-back" data-goto="list">${ic('back',18)}</button>
+      <div><div class="pm-title pm-display">Passenger Details</div><div class="pm-subtitle">Serial #${p.serial}</div></div>
+    </div>
+  </div>
+  <div class="pm-body">
+    <div class="pm-card" style="display:flex;gap:14px;align-items:center">
+      ${p.photo ? `<img class="pm-avatar" style="width:64px;height:64px" src="${p.photo}"/>` : `<div class="pm-avatar-fallback" style="width:64px;height:64px;font-size:22px">${esc((p.name||'?')[0]||'?').toUpperCase()}</div>`}
+      <div>
+        <div class="pm-display" style="font-size:18px;font-weight:600">${esc(p.name)}</div>
+        <div style="font-size:12.5px;color:var(--ink-soft)">${p.fatherName?'S/O '+esc(p.fatherName):''}${p.country?' • '+esc(p.country):''}</div>
+        <span class="pm-badge ${Number(p.remainingDue)>0?'pm-badge-due':'pm-badge-clear'}" style="margin-top:6px;display:inline-block">${Number(p.remainingDue)>0?t('due')+': '+fmt(p.remainingDue):t('fullyCleared')}</span>
+      </div>
+    </div>
+    ${p.passportImage ? `<div class="pm-card"><div class="pm-label">Passport Image</div>${p.passportImageType==='pdf' ? `<a href="${p.passportImage}" download="${esc(p.passportImageName||'passport.pdf')}" style="display:flex;align-items:center;gap:8px;margin-top:6px;padding:10px;background:var(--cream-deep);border-radius:12px;color:var(--maroon-deep);font-weight:600;text-decoration:none;font-size:13px">${ic('upload',18)}<span>${esc(p.passportImageName||'passport.pdf')} (PDF)</span></a>` : `<img src="${p.passportImage}" style="width:100%;border-radius:12px;margin-top:6px"/>`}${p.passportNumber?`<div style="margin-top:8px;font-size:13px">Passport No: <b class="pm-mono">${esc(p.passportNumber)}</b></div>`:''}</div>` : ''}
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:8px">Passenger Information</div>
+      <div class="pm-summary-row"><span>${t('mobile')}</span><span class="v">${esc(p.mobile||'-')}</span></div>
+      ${p.referenceName?`<div class="pm-summary-row"><span>${t('referenceName')}</span><span class="v">${esc(p.referenceName)}</span></div>`:''}
+      ${p.referenceMobile?`<div class="pm-summary-row"><span>${t('referenceMobile')}</span><span class="v">${esc(p.referenceMobile)}</span></div>`:''}
+      <div class="pm-summary-row"><span>${t('date')}</span><span class="v">${p.date}</span></div>
+      ${p.notes?`<div class="pm-summary-row"><span>${t('notes')}</span><span class="v">${esc(p.notes)}</span></div>`:''}
+    </div>
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:8px">Payment Information</div>
+      <div class="pm-summary-row"><span>${t('contactAmount')}</span><span class="v">${fmt(p.contactAmount)}</span></div>
+      <div class="pm-summary-row"><span>${t('jobSalary')}</span><span class="v">${fmtCur(p.jobSalary,p.salaryCurrency)}</span></div>
+      <div class="pm-summary-row"><span>${t('advancePaid')}</span><span class="v">${fmt(p.advanceAmount)}${p.advancePaymentMethod?' ('+esc(p.advancePaymentMethod)+')':''}</span></div>
+      <div class="pm-summary-row" style="font-weight:700;color:var(--maroon)"><span>${t('remainingDue')}</span><span class="v">${fmt(p.remainingDue)}</span></div>
+      <div class="pm-summary-row" style="font-size:11.5px;color:var(--ink-soft)"><span>${t('amountInWords')}</span><span class="v" style="text-align:right;max-width:60%">${amountInWords(p.remainingDue)}</span></div>
+    </div>
+    <div class="pm-btn-row" style="margin-bottom:10px">
+      <button class="pm-btn pm-btn-outline" data-action="printReceipt">${ic('printer',16)}Print</button>
+      <button class="pm-btn pm-btn-primary" data-action="shareWhatsApp">${ic('share',16)}Share</button>
+    </div>
+    <div class="pm-btn-row">
+      <button class="pm-btn pm-btn-ghost" data-action="editPassenger">${ic('edit',16)}Edit</button>
+      <button class="pm-btn pm-btn-danger" data-action="confirmDelete">${ic('trash',16)}Delete</button>
+    </div>
+  </div>
+  <div id="pm-print-area" style="display:none">${renderPrintReceipt(p)}</div>
+  ${state.showDeleteConfirm ? `
+  <div class="pm-modal-backdrop"><div class="pm-modal">
+    <div class="pm-modal-handle"></div>
+    <div style="text-align:center;font-weight:600;font-size:15px;margin-bottom:6px">Delete this passenger?</div>
+    <div style="text-align:center;font-size:13px;color:var(--ink-soft);margin-bottom:16px">This will permanently remove ${esc(p.name)}'s record. This cannot be undone.</div>
+    <div class="pm-btn-row">
+      <button class="pm-btn pm-btn-ghost" data-action="cancelDelete">Cancel</button>
+      <button class="pm-btn" style="background:var(--danger);color:#fff" data-action="doDelete">Delete</button>
+    </div>
+  </div></div>` : ''}
+  `;
+}
+
+function renderPrintReceipt(p){
+  const logo = state.settings.logo ? `<img src="${state.settings.logo}" style="width:56px;height:56px;object-fit:contain;border-radius:8px"/>` : '';
+  return `
+  <div class="pm-print-page" style="font-family:Inter,sans-serif;width:180mm;margin:0 auto;color:#2B1810">
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:3px solid #800000;padding-bottom:12px;margin-bottom:16px">
+      ${logo ? `<div style="margin-bottom:8px">${logo}</div>` : ''}
+      <div style="font-family:Fraunces,serif;font-size:24px;font-weight:700;color:#800000">${esc(state.settings.companyName||'Md. Abdul Motin')}</div>
+      <div style="font-size:12px;color:#7A6A5C">Passenger Payment Receipt</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+      <div>Receipt No: <b>#${p.serial}</b></div><div>Date: <b>${p.date}</b></div>
+    </div>
+    <div style="display:flex;gap:16px;margin-bottom:16px">
+      ${p.photo?`<img src="${p.photo}" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #ccc"/>`:''}
+      <table style="flex:1;font-size:13px;border-collapse:collapse">
+        <tr><td style="padding:3px;color:#7A6A5C">Passenger Name</td><td style="padding:3px;font-weight:600">${esc(p.name)}${p.country?' ('+esc(p.country)+')':''}</td></tr>
+        <tr><td style="padding:3px;color:#7A6A5C">Father's Name</td><td style="padding:3px">${esc(p.fatherName||'-')}</td></tr>
+        <tr><td style="padding:3px;color:#7A6A5C">Mobile</td><td style="padding:3px">${esc(p.mobile||'-')}</td></tr>
+        ${p.referenceName?`<tr><td style="padding:3px;color:#7A6A5C">Reference Name</td><td style="padding:3px">${esc(p.referenceName)}</td></tr>`:''}
+        ${p.referenceMobile?`<tr><td style="padding:3px;color:#7A6A5C">Reference Mobile</td><td style="padding:3px">${esc(p.referenceMobile)}</td></tr>`:''}
+        <tr><td style="padding:3px;color:#7A6A5C">Passport No.</td><td style="padding:3px">${esc(p.passportNumber||'-')}</td></tr>
+      </table>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px">
+      <thead><tr style="background:#FFF8E7"><th style="text-align:left;padding:8px;border:1px solid #eee">Description</th><th style="text-align:right;padding:8px;border:1px solid #eee">Amount</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:8px;border:1px solid #eee">Contact Amount</td><td style="padding:8px;border:1px solid #eee;text-align:right">${fmt(p.contactAmount)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #eee">Job Salary</td><td style="padding:8px;border:1px solid #eee;text-align:right">${fmtCur(p.jobSalary,p.salaryCurrency)}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #eee">Advance Paid${p.advancePaymentMethod?' ('+esc(p.advancePaymentMethod)+')':''}</td><td style="padding:8px;border:1px solid #eee;text-align:right">${fmt(p.advanceAmount)}</td></tr>
+        <tr style="font-weight:700"><td style="padding:8px;border:1px solid #eee">Remaining Due</td><td style="padding:8px;border:1px solid #eee;text-align:right;color:#800000">${fmt(p.remainingDue)}</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:11.5px;color:#7A6A5C;margin-bottom:16px"><b>In Words:</b> ${amountInWords(p.remainingDue)}</div>
+    ${p.notes?`<div style="font-size:12px;margin-bottom:20px"><b>Notes:</b> ${esc(p.notes)}</div>`:''}
+    <div style="display:flex;justify-content:space-between;margin-top:60px;font-size:12px">
+      <div>_____________________<br/>Passenger Signature</div>
+      <div>_____________________<br/>Authorized Signature</div>
+    </div>
+  </div>`;
+}
+
+/* ============================ DASHBOARD ============================ */
+function renderDashboard(){
+  const tot = totals();
+  const map = {};
+  state.passengers.forEach(p=>{
+    const m = (p.date||'').slice(0,7) || 'Unknown';
+    if(!map[m]) map[m] = {month:m, collection:0, salary:0, due:0};
+    map[m].collection += Number(p.advanceAmount||0);
+    map[m].salary += Number(p.jobSalary||0);
+    map[m].due += Number(p.remainingDue||0);
+  });
+  const monthly = Object.values(map).sort((a,b)=>a.month.localeCompare(b.month));
+  const maxVal = Math.max(1, ...monthly.flatMap(m=>[m.collection,m.salary,m.due]));
+
+  const cards = [
+    {label:t('totalPassengers'), value:state.passengers.length, color:'var(--maroon)', icon:'user'},
+    {label:t('totalContactAmount'), value:fmt(tot.contact), color:'#8A7A50', icon:'receipt'},
+    {label:t('totalSalary'), value:fmt(tot.salary), color:'var(--success)', icon:'wallet'},
+    {label:t('totalAdvance'), value:fmt(tot.advance), color:'var(--gold)', icon:'wallet'},
+    {label:t('totalDue2'), value:fmt(tot.due), color:'var(--danger)', icon:'alert'},
+  ];
+
+  if(!state.reportDate) state.reportDate = todayISO();
+  if(!state.reportMonth) state.reportMonth = todayISO().slice(0,7);
+  if(!state.reportYear) state.reportYear = todayISO().slice(0,4);
+  if(!state.reportFrom) state.reportFrom = todayISO();
+  if(!state.reportTo) state.reportTo = todayISO();
+  const reportList = filterPassengersByReport();
+  const reportTotals = reportList.reduce((a,p)=>({
+    contact:a.contact+Number(p.contactAmount||0), advance:a.advance+Number(p.advanceAmount||0), due:a.due+Number(p.remainingDue||0)
+  }), {contact:0, advance:0, due:0});
+  const periodLabel = reportPeriodLabel();
+  const cashInList = cashInEntries();
+  const cashOutList = cashOutEntries();
+  const cb = cashBookTotals();
+  const cashRows = [
+    ...cashInList.map(e=>({...e, type:'Cash In'})),
+    ...cashOutList.map(e=>({...e, type:'Cash Out'})),
+  ].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+
+  return `
+  <div class="pm-topbar">
+    <div class="pm-topbar-row">
+      <button class="pm-back" data-goto="home">${ic('back',18)}</button>
+      <div><div class="pm-title pm-display">${t('reportsDashboard')}</div><div class="pm-subtitle">${t('grandTotals')}</div></div>
+    </div>
+  </div>
+  <div class="pm-body">
+    ${cards.map(c=>`
+      <div class="pm-card" style="display:flex;align-items:center;gap:12px">
+        <div class="pm-menu-icon" style="background:${c.color}1A;color:${c.color}">${ic(c.icon,20)}</div>
+        <div><div style="font-size:12px;color:var(--ink-soft)">${c.label}</div><div class="pm-mono" style="font-weight:700;font-size:17px">${c.value}</div></div>
+      </div>`).join('')}
+    ${monthly.length>0 ? `
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:10px">${t('monthlyChart')}</div>
+      <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:420px">
+        <thead><tr style="background:var(--cream-deep)">
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Month</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line);color:var(--gold)">${t('advanceCollected')}</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line);color:var(--maroon)">${t('jobSalary')}</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line);color:var(--success)">${t('due')}</th>
+        </tr></thead>
+        <tbody>
+          ${monthly.map(m=>`<tr>
+            <td style="padding:6px;border:1px solid var(--line);font-weight:600">${esc(m.month)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right" class="pm-mono">${fmt(m.collection)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right" class="pm-mono">${fmt(m.salary)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right" class="pm-mono">${fmt(m.due)}</td>
+          </tr>`).join('')}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:700;background:var(--cream-deep)">
+            <td style="padding:6px;border:1px solid var(--line)">Total</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(monthly.reduce((s,m)=>s+m.collection,0))}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(monthly.reduce((s,m)=>s+m.salary,0))}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(monthly.reduce((s,m)=>s+m.due,0))}</td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+    </div>` : `<div class="pm-card" style="text-align:center;color:var(--ink-soft);padding:24px">Add passengers to see monthly data here.</div>`}
+
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:10px">Passport-wise Payment Report</div>
+      <div class="pm-btn-row" style="margin-bottom:10px">
+        ${['daily','monthly','yearly','custom'].map(pd=>`<button class="pm-btn pm-btn-sm ${state.reportPeriod===pd?'pm-btn-primary':'pm-btn-ghost'}" style="flex:1" data-action="setReportPeriod" data-value="${pd}">${pd.charAt(0).toUpperCase()+pd.slice(1)}</button>`).join('')}
+      </div>
+      ${state.reportPeriod==='daily' ? `<input class="pm-input" type="date" id="pm-report-date" value="${state.reportDate}" style="margin-bottom:10px"/>` : ''}
+      ${state.reportPeriod==='monthly' ? `<input class="pm-input" type="month" id="pm-report-month" value="${state.reportMonth}" style="margin-bottom:10px"/>` : ''}
+      ${state.reportPeriod==='yearly' ? `<input class="pm-input" type="number" id="pm-report-year" value="${state.reportYear}" placeholder="YYYY" style="margin-bottom:10px"/>` : ''}
+      ${state.reportPeriod==='custom' ? `<div style="display:flex;gap:8px;margin-bottom:10px"><input class="pm-input" type="date" id="pm-report-from" value="${state.reportFrom}"/><input class="pm-input" type="date" id="pm-report-to" value="${state.reportTo}"/></div>` : ''}
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:8px">${periodLabel} • ${reportList.length} passenger(s)</div>
+      ${reportList.length===0 ? `<div style="text-align:center;color:var(--ink-soft);padding:16px 4px;font-size:13px">No records found for this period.</div>` : `
+      <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:520px">
+        <thead><tr style="background:var(--cream-deep)">
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Passport No.</th>
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Name</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line)">Contact</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line)">Advance</th>
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Method</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line)">Due</th>
+        </tr></thead>
+        <tbody>
+          ${reportList.map(p=>`<tr>
+            <td style="padding:6px;border:1px solid var(--line)" class="pm-mono">${esc(p.passportNumber||'-')}</td>
+            <td style="padding:6px;border:1px solid var(--line)">${esc(p.name)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(p.contactAmount)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(p.advanceAmount)}</td>
+            <td style="padding:6px;border:1px solid var(--line)">${esc(p.advancePaymentMethod||'-')}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right;color:${Number(p.remainingDue)>0?'var(--danger)':'var(--success)'}">${fmt(p.remainingDue)}</td>
+          </tr>`).join('')}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:700;background:var(--cream-deep)">
+            <td style="padding:6px;border:1px solid var(--line)" colspan="2">Total</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(reportTotals.contact)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(reportTotals.advance)}</td>
+            <td style="padding:6px;border:1px solid var(--line)"></td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right">${fmt(reportTotals.due)}</td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>`}
+      <button class="pm-btn pm-btn-outline" style="margin-top:12px" data-action="printReport">${ic('printer',16)}PDF / Print Report</button>
+    </div>
+
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:10px">Cash Book (Cash In / Cash Out)</div>
+      ${cashRows.length>0 ? `
+      <div style="overflow-x:auto;margin-bottom:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px;min-width:460px">
+        <thead><tr style="background:var(--cream-deep)">
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Date</th>
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Particulars</th>
+          <th style="text-align:left;padding:6px;border:1px solid var(--line)">Type</th>
+          <th style="text-align:right;padding:6px;border:1px solid var(--line)">Amount</th>
+          <th style="text-align:center;padding:6px;border:1px solid var(--line)"></th>
+        </tr></thead>
+        <tbody>
+          ${cashRows.map(r=>`<tr>
+            <td style="padding:6px;border:1px solid var(--line)">${esc(r.date||'-')}</td>
+            <td style="padding:6px;border:1px solid var(--line)">${esc(r.note||'-')}</td>
+            <td style="padding:6px;border:1px solid var(--line);color:${r.type==='Cash In'?'var(--success)':'var(--danger)'}">${r.type}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:right;color:${r.type==='Cash In'?'var(--success)':'var(--danger)'}">${r.type==='Cash In'?'+':'-'}${fmt(r.amount)}</td>
+            <td style="padding:6px;border:1px solid var(--line);text-align:center">${r.auto?'':`<button data-action="${r.type==='Cash In'?'deleteCashIn':'deleteCashOut'}" data-id="${r.id}" class="pm-icon-btn" style="width:26px;height:26px">${ic('trash',12)}</button>`}</td>
+          </tr>`).join('')}
+        </tbody>
+        <tfoot>
+          <tr style="font-weight:700;background:var(--cream-deep)"><td colspan="3" style="padding:6px;border:1px solid var(--line)">Total Cash In</td><td colspan="2" style="padding:6px;border:1px solid var(--line);text-align:right;color:var(--success)">${fmt(cb.cashIn)}</td></tr>
+          <tr style="font-weight:700;background:var(--cream-deep)"><td colspan="3" style="padding:6px;border:1px solid var(--line)">Total Cash Out</td><td colspan="2" style="padding:6px;border:1px solid var(--line);text-align:right;color:var(--danger)">${fmt(cb.cashOut)}</td></tr>
+          <tr style="font-weight:700;background:var(--cream-deep)"><td colspan="3" style="padding:6px;border:1px solid var(--line)">Net Cash in Hand</td><td colspan="2" style="padding:6px;border:1px solid var(--line);text-align:right;color:${cb.net>=0?'var(--success)':'var(--danger)'}">${fmt(cb.net)}</td></tr>
+        </tfoot>
+      </table>
+      </div>` : `<div style="text-align:center;color:var(--ink-soft);font-size:12.5px;padding:8px 0 12px">No Cash In / Cash Out entries yet.</div>`}
+      <div class="pm-btn-row" style="margin-bottom:10px">
+        <button class="pm-btn" style="background:var(--success);color:#fff" data-action="openCashInModal">Cash In (+)</button>
+        <button class="pm-btn" style="background:var(--danger);color:#fff" data-action="openCashOutModal">Cash Out (−)</button>
+      </div>
+      <div class="pm-btn-row">
+        <button class="pm-btn pm-btn-outline" data-action="printCashbook">${ic('printer',16)}Print Ledger</button>
+        <button class="pm-btn pm-btn-primary" data-action="shareCashbookWhatsApp">${ic('share',16)}Share</button>
+      </div>
+    </div>
+  </div>
+  <div id="pm-print-area" style="display:none">${state.printTarget==='cashbook' ? renderPrintCashbook(cashRows, cb) : renderPrintReport(reportList, periodLabel, reportTotals)}</div>
+  ${state.showCashOutModal ? renderCashOutModal() : ''}
+  ${state.showCashInModal ? renderCashInModal() : ''}`;
+}
+function renderCashOutModal(){
+  const d = state.cashOutDraft || (state.cashOutDraft = { date: todayISO(), amount:'', note:'' });
+  return `
+  <div class="pm-modal-backdrop"><div class="pm-modal">
+    <div class="pm-modal-handle"></div>
+    <div style="font-weight:700;font-size:16px;margin-bottom:14px">Add Cash Out Entry</div>
+    <div class="pm-field"><label class="pm-label">Date</label><input class="pm-input" type="date" id="pm-cashout-date" value="${d.date}"/></div>
+    <div class="pm-field"><label class="pm-label">Amount</label><input class="pm-input" type="number" id="pm-cashout-amount" value="${esc(d.amount)}" placeholder="e.g. 5000"/></div>
+    <div class="pm-field"><label class="pm-label">Note / Purpose</label><input class="pm-input" id="pm-cashout-note" value="${esc(d.note)}" placeholder="e.g. Office rent, staff salary"/></div>
+    <div class="pm-btn-row">
+      <button class="pm-btn pm-btn-ghost" data-action="cancelCashOutModal">Cancel</button>
+      <button class="pm-btn pm-btn-primary" data-action="saveCashOut">Save</button>
+    </div>
+  </div></div>`;
+}
+function renderCashInModal(){
+  const d = state.cashInDraft || (state.cashInDraft = { date: todayISO(), amount:'', note:'' });
+  return `
+  <div class="pm-modal-backdrop"><div class="pm-modal">
+    <div class="pm-modal-handle"></div>
+    <div style="font-weight:700;font-size:16px;margin-bottom:14px">Add Cash In Entry</div>
+    <div class="pm-field"><label class="pm-label">Date</label><input class="pm-input" type="date" id="pm-cashin-date" value="${d.date}"/></div>
+    <div class="pm-field"><label class="pm-label">Amount</label><input class="pm-input" type="number" id="pm-cashin-amount" value="${esc(d.amount)}" placeholder="e.g. 5000"/></div>
+    <div class="pm-field"><label class="pm-label">Note / Source</label><input class="pm-input" id="pm-cashin-note" value="${esc(d.note)}" placeholder="e.g. Extra cash received"/></div>
+    <div class="pm-btn-row">
+      <button class="pm-btn pm-btn-ghost" data-action="cancelCashInModal">Cancel</button>
+      <button class="pm-btn pm-btn-primary" data-action="saveCashIn">Save</button>
+    </div>
+  </div></div>`;
+}
+function shareCashbookWhatsApp(){
+  const cashInList = cashInEntries();
+  const cashOutList = cashOutEntries();
+  const cb = cashBookTotals();
+  const cashRows = [
+    ...cashInList.map(e=>({...e, type:'Cash In'})),
+    ...cashOutList.map(e=>({...e, type:'Cash Out'})),
+  ].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+  let msg = `*${state.settings.companyName||'Cash Book Ledger'}*\n\n`;
+  cashRows.forEach(r=>{ msg += `${r.date||'-'} | ${r.note||'-'} | ${r.type} | ${r.type==='Cash In'?'+':'-'}${fmt(r.amount)}\n`; });
+  msg += `\nTotal Cash In: ${fmt(cb.cashIn)}\nTotal Cash Out: ${fmt(cb.cashOut)}\nNet Cash in Hand: ${fmt(cb.net)}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function renderPrintCashbook(cashRows, cb){
+  const s = state.settings;
+  const logo = s.logo ? `<img src="${s.logo}" style="width:52px;height:52px;object-fit:contain;border-radius:8px"/>` : '';
+  return `
+  <div class="pm-print-page" style="font-family:Arial,sans-serif;color:#2B1810;width:100%;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #800000;padding-bottom:12px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        ${logo}
+        <div>
+          <div style="font-size:20px;font-weight:700;color:#800000">${esc(s.companyName||'Passenger Manager')}</div>
+          <div style="font-size:12px;color:#7A6A5C">Cash Book Ledger</div>
+        </div>
+      </div>
+      <div style="font-size:12px">Printed: ${new Date().toLocaleString()}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px">
+      <thead><tr style="background:#FFF8E7">
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Date</th>
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Particulars</th>
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Type</th>
+        <th style="text-align:right;padding:6px;border:1px solid #eee">Amount</th>
+      </tr></thead>
+      <tbody>
+        ${cashRows.map(r=>`<tr>
+          <td style="padding:6px;border:1px solid #eee">${esc(r.date||'-')}</td>
+          <td style="padding:6px;border:1px solid #eee">${esc(r.note||'-')}</td>
+          <td style="padding:6px;border:1px solid #eee;color:${r.type==='Cash In'?'#2F7D53':'#B3261E'}">${r.type}</td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${r.type==='Cash In'?'+':'-'}${fmt(r.amount)}</td>
+        </tr>`).join('') || `<tr><td colspan="4" style="padding:12px;text-align:center;color:#7A6A5C">No cash entries found</td></tr>`}
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:700;background:#FFF8E7"><td colspan="3" style="padding:6px;border:1px solid #eee">Total Cash In</td><td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(cb.cashIn)}</td></tr>
+        <tr style="font-weight:700;background:#FFF8E7"><td colspan="3" style="padding:6px;border:1px solid #eee">Total Cash Out</td><td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(cb.cashOut)}</td></tr>
+        <tr style="font-weight:700;background:#FFF8E7"><td colspan="3" style="padding:6px;border:1px solid #eee">Net Cash in Hand</td><td style="padding:6px;border:1px solid #eee;text-align:right;color:${cb.net>=0?'#2F7D53':'#B3261E'}">${fmt(cb.net)}</td></tr>
+      </tfoot>
+    </table>
+  </div>`;
+}
+function reportPeriodLabel(){
+  if(state.reportPeriod==='daily') return 'Daily Report — '+(state.reportDate||todayISO());
+  if(state.reportPeriod==='monthly') return 'Monthly Report — '+(state.reportMonth||todayISO().slice(0,7));
+  if(state.reportPeriod==='custom') return 'Custom Range — '+(state.reportFrom||todayISO())+' to '+(state.reportTo||todayISO());
+  return 'Yearly Report — '+(state.reportYear||todayISO().slice(0,4));
+}
+function filterPassengersByReport(){
+  return state.passengers.filter(p=>{
+    const d = p.date||'';
+    if(state.reportPeriod==='daily') return d === state.reportDate;
+    if(state.reportPeriod==='monthly') return d.slice(0,7) === state.reportMonth;
+    if(state.reportPeriod==='yearly') return d.slice(0,4) === String(state.reportYear);
+    if(state.reportPeriod==='custom') return d >= (state.reportFrom||'0000-01-01') && d <= (state.reportTo||'9999-12-31');
+    return true;
+  });
+}
+function renderPrintReport(list, periodLabel, totals){
+  const s = state.settings;
+  const logo = s.logo ? `<img src="${s.logo}" style="width:52px;height:52px;object-fit:contain;border-radius:8px"/>` : '';
+  return `
+  <div class="pm-print-page" style="font-family:Arial,sans-serif;padding:0;color:#2B1810;width:100%;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #800000;padding-bottom:12px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        ${logo}
+        <div>
+          <div style="font-size:20px;font-weight:700;color:#800000">${esc(s.companyName||'Passenger Manager')}</div>
+          <div style="font-size:12px;color:#7A6A5C">Passport-wise Payment Report — ${esc(periodLabel)}</div>
+        </div>
+      </div>
+      <div style="font-size:12px">Printed: ${new Date().toLocaleString()}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px">
+      <thead><tr style="background:#FFF8E7">
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Passport No.</th>
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Name</th>
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Mobile</th>
+        <th style="text-align:right;padding:6px;border:1px solid #eee">Contact</th>
+        <th style="text-align:right;padding:6px;border:1px solid #eee">Advance</th>
+        <th style="text-align:left;padding:6px;border:1px solid #eee">Method</th>
+        <th style="text-align:right;padding:6px;border:1px solid #eee">Due</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(p=>`<tr>
+          <td style="padding:6px;border:1px solid #eee">${esc(p.passportNumber||'-')}</td>
+          <td style="padding:6px;border:1px solid #eee">${esc(p.name)}</td>
+          <td style="padding:6px;border:1px solid #eee">${esc(p.mobile||'-')}</td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(p.contactAmount)}</td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(p.advanceAmount)}</td>
+          <td style="padding:6px;border:1px solid #eee">${esc(p.advancePaymentMethod||'-')}</td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(p.remainingDue)}</td>
+        </tr>`).join('') || `<tr><td colspan="7" style="padding:12px;text-align:center;color:#7A6A5C">No records found</td></tr>`}
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:700;background:#FFF8E7">
+          <td style="padding:6px;border:1px solid #eee" colspan="3">Total</td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(totals.contact)}</td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(totals.advance)}</td>
+          <td style="padding:6px;border:1px solid #eee"></td>
+          <td style="padding:6px;border:1px solid #eee;text-align:right">${fmt(totals.due)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>`;
+}
+
+
+/* ============================ SETTINGS ============================ */
+function renderSettings(){
+  const s = state.settings;
+  return `
+  <div class="pm-topbar">
+    <div class="pm-topbar-row">
+      <button class="pm-back" data-goto="home">${ic('back',18)}</button>
+      <div style="flex:1"><div class="pm-title pm-display">${t('settings')}</div><div class="pm-subtitle">${t('companySecBackup')}</div></div>
+      <button class="pm-back" data-action="toggleLang" title="Bangla / English" style="font-weight:700;font-size:13px;width:auto;padding:0 10px;border-radius:18px">B/E</button>
+    </div>
+  </div>
+  <div class="pm-body">
+    <div class="pm-card">
+      <div class="pm-label">${t('companyName')}</div>
+      <input class="pm-input" id="pm-company-name" style="margin-bottom:12px" value="${esc(s.companyName)}"/>
+      <div class="pm-label">${t('logo')}</div>
+      <label class="pm-photo-box" style="aspect-ratio:3/1">
+        ${s.logo?`<img src="${s.logo}"/>`:ic('upload',18)+`<span>${t('uploadLogo')}</span>`}
+        <input type="file" accept="image/*" id="pm-logo-input" class="file-input" data-field="logo"/>
+      </label>
+    </div>
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:10px">${t('security')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div style="font-size:13.5px;font-weight:500">${t('pinAppLock')}</div>
+        <button class="pm-btn pm-btn-sm ${s.lockEnabled?'pm-btn-primary':'pm-btn-ghost'}" data-action="togglePin">${s.lockEnabled?t('enabled'):t('setPin')}</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;margin-top:12px">
+        <div style="font-size:13.5px;font-weight:500">${ic('fingerprint',15)} ${t('fingerprintLock')}</div>
+        <button class="pm-btn pm-btn-sm ${s.biometricEnabled?'pm-btn-primary':'pm-btn-ghost'}" data-action="toggleBiometric">${s.biometricEnabled?t('fingerprintOn'):t('fingerprintOff')}</button>
+      </div>
+      <div id="pm-biometric-note" style="font-size:11.5px;color:var(--ink-soft)"></div>
+    </div>
+    <div class="pm-card">
+      <div class="pm-label" style="margin-bottom:10px">${t('backupRestore')}</div>
+      <div class="pm-btn-row">
+        <button class="pm-btn pm-btn-outline" data-action="exportBackup">${ic('download',16)}${t('export')}</button>
+        <button class="pm-btn pm-btn-ghost" data-action="triggerRestore">${ic('upload',16)}${t('restore')}</button>
+      </div>
+      <input type="file" accept="application/json" id="pm-restore-input" style="display:none"/>
+      <div style="border-top:1px solid var(--line);margin:14px 0 12px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:13.5px;font-weight:500">Auto Backup</div>
+          <div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px">Automatically saves a backup every time data changes</div>
+        </div>
+        <button class="pm-btn pm-btn-sm ${s.autoBackupEnabled?'pm-btn-primary':'pm-btn-ghost'}" data-action="toggleAutoBackup">${s.autoBackupEnabled?'On':'Off'}</button>
+      </div>
+      ${s.autoBackupEnabled ? `
+      <div style="font-size:11.5px;color:var(--ink-soft);margin-top:10px">${s.lastAutoBackup ? 'Last auto-backup: '+new Date(s.lastAutoBackup).toLocaleString() : 'No auto-backup yet'}</div>
+      ${(state.autoBackupMeta||[]).length>0 ? `
+      <div style="margin-top:10px">
+        ${(state.autoBackupMeta||[]).map(b=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)">
+          <div style="font-size:12px;color:var(--ink)">${new Date(b.ts).toLocaleString()}</div>
+          <div style="display:flex;gap:6px">
+            <button class="pm-icon-btn" style="width:30px;height:30px" title="Download" data-action="downloadAutoBackup" data-key="${b.key}">${ic('download',14)}</button>
+            <button class="pm-icon-btn" style="width:30px;height:30px" title="Restore" data-action="restoreAutoBackup" data-key="${b.key}">${ic('upload',14)}</button>
+          </div>
+        </div>`).join('')}
+      </div>` : ''}` : ''}
+    </div>
+    <button class="pm-btn pm-btn-primary" data-action="saveSettings">${ic('check',17)}${t('saveSettings')}</button>
+    <div class="pm-card" style="margin-top:14px">
+      <div class="pm-label" style="margin-bottom:10px">Help &amp; Support</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="pm-menu-icon" style="background:var(--maroon)1A;color:var(--maroon)">${ic('user',20)}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">Mehidi Hasan</div>
+          <div class="pm-mono" style="font-size:13px;color:var(--ink-soft)">01723500365</div>
+        </div>
+        <a href="tel:01723500365" class="pm-btn pm-btn-sm pm-btn-primary" style="text-decoration:none">Call</a>
+      </div>
+    </div>
+  </div>
+  ${state.pinSetup ? renderPinSetupModal() : ''}
+  `;
+}
+function renderPinSetupModal(){
+  const step = state.pinSetup.step;
+  const buf = state.pinSetup.buf||'';
+  return `<div class="pm-modal-backdrop"><div class="pm-modal" style="text-align:center">
+    <div class="pm-modal-handle"></div>
+    <div style="font-weight:600;margin-bottom:4px">${step===1?t('setPin4'):t('confirmPin')}</div>
+    <div class="pm-pin-dots">${[0,1,2,3].map(i=>`<div class="pm-pin-dot ${i<buf.length?'filled':''}" style="border-color:var(--maroon);background:${i<buf.length?'var(--maroon)':'transparent'}"></div>`).join('')}</div>
+    <div class="pm-keypad">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="pm-key light" data-action="pinKey" data-value="${n}">${n}</button>`).join('')}
+      <div></div>
+      <button class="pm-key light" data-action="pinKey" data-value="0">0</button>
+      <button class="pm-key light" data-action="pinBackspace">⌫</button>
+    </div>
+    <button class="pm-btn pm-btn-ghost" style="margin-top:14px" data-action="cancelPinSetup">${t('cancel')}</button>
+  </div></div>`;
+}
+
+/* ============================ LOCK SCREEN ============================ */
+function renderLockScreen(){
+  const buf = state.lockBuf;
+  return `<div class="pm-lock-screen">
+    <div class="pm-seal" style="width:60px;height:60px;margin-bottom:10px">${ic('lock',26)}</div>
+    <div class="pm-display" style="font-size:20px;font-weight:600">${esc(state.settings.companyName||'App Locked')}</div>
+    <div style="font-size:13px;opacity:.85;margin-top:4px">${t('enterPin')}</div>
+    <div class="pm-pin-dots">${[0,1,2,3].map(i=>`<div class="pm-pin-dot ${i<buf.length?'filled':''} ${state.lockError?'err':''}"></div>`).join('')}</div>
+    <div class="pm-keypad">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="pm-key" data-action="lockKey" data-value="${n}">${n}</button>`).join('')}
+      <div></div>
+      <button class="pm-key" data-action="lockKey" data-value="0">0</button>
+      <button class="pm-key" data-action="lockBackspace">⌫</button>
+    </div>
+    ${state.settings.biometricEnabled ? `<button class="pm-btn pm-btn-ghost" style="margin-top:16px;max-width:240px" data-action="tryBiometricUnlock">${ic('fingerprint',16)}${t('useFingerprint')}</button>` : ''}
+  </div>`;
+}
+
+/* ============================ BOTTOM NAV ============================ */
+function renderBottomNav(){
+  const tabs = [
+    {id:'home', label:t('home'), icon:'home'},
+    {id:'list', label:t('database'), icon:'database'},
+    {id:'dashboard', label:t('reports'), icon:'chart'},
+    {id:'settings', label:t('settings'), icon:'gear'},
+  ];
+  return `<div class="pm-bottomnav">
+    ${tabs.map(t=>`<button class="pm-nav-btn ${state.view===t.id?'active':''}" data-goto="${t.id}">${ic(t.icon,19)}${t.label}</button>`).join('')}
+  </div>`;
+}
+
+/* ============================ UTIL ============================ */
+function esc(str){
+  return String(str??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================ EVENT HANDLING ============================ */
+function attachHandlers(){
+  root.querySelectorAll('[data-goto]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const view = el.getAttribute('data-goto');
+      const id = el.getAttribute('data-id');
+      if(view==='add'){ state.formDraft=null; state.formEditingId=null; }
+      goto(view, id ? Number(id) : undefined);
+    });
+  });
+
+  const searchEl = root.querySelector('#pm-search');
+  if(searchEl){ searchEl.addEventListener('input', e=>{ state.listQuery=e.target.value; render(); const s=root.querySelector('#pm-search'); if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length);} }); }
+  const sortEl = root.querySelector('#pm-sort');
+  if(sortEl){ sortEl.addEventListener('change', e=>{ state.listSort=e.target.value; render(); }); }
+
+  root.querySelectorAll('[data-action="toggleFilter"]').forEach(el=>el.addEventListener('click', ()=>{ state.showListFilter=!state.showListFilter; render(); }));
+  root.querySelectorAll('[data-action="setFilter"]').forEach(el=>el.addEventListener('click', ()=>{ state.listFilter=el.getAttribute('data-value'); render(); }));
+
+  root.querySelectorAll('[data-action="setReportPeriod"]').forEach(el=>el.addEventListener('click', ()=>{ state.reportPeriod=el.getAttribute('data-value'); render(); }));
+  const reportDateEl = root.querySelector('#pm-report-date');
+  if(reportDateEl) reportDateEl.addEventListener('change', e=>{ state.reportDate=e.target.value; render(); });
+  const reportMonthEl = root.querySelector('#pm-report-month');
+  if(reportMonthEl) reportMonthEl.addEventListener('change', e=>{ state.reportMonth=e.target.value; render(); });
+  const reportYearEl = root.querySelector('#pm-report-year');
+  if(reportYearEl) reportYearEl.addEventListener('change', e=>{ state.reportYear=e.target.value; render(); });
+  const reportFromEl = root.querySelector('#pm-report-from');
+  if(reportFromEl) reportFromEl.addEventListener('change', e=>{ state.reportFrom=e.target.value; render(); });
+  const reportToEl = root.querySelector('#pm-report-to');
+  if(reportToEl) reportToEl.addEventListener('change', e=>{ state.reportTo=e.target.value; render(); });
+  root.querySelectorAll('[data-action="printReport"]').forEach(el=>el.addEventListener('click', ()=>{ state.printTarget='report'; render(); window.print(); }));
+  root.querySelectorAll('[data-action="printCashbook"]').forEach(el=>el.addEventListener('click', ()=>{ state.printTarget='cashbook'; render(); window.print(); }));
+  root.querySelectorAll('[data-action="shareCashbookWhatsApp"]').forEach(el=>el.addEventListener('click', shareCashbookWhatsApp));
+  root.querySelectorAll('[data-action="openCashOutModal"]').forEach(el=>el.addEventListener('click', ()=>{ state.cashOutDraft = { date: todayISO(), amount:'', note:'' }; state.showCashOutModal = true; render(); }));
+  root.querySelectorAll('[data-action="cancelCashOutModal"]').forEach(el=>el.addEventListener('click', ()=>{ state.showCashOutModal = false; state.cashOutDraft = null; render(); }));
+  root.querySelectorAll('[data-action="saveCashOut"]').forEach(el=>el.addEventListener('click', addCashOutEntry));
+  root.querySelectorAll('[data-action="deleteCashOut"]').forEach(el=>el.addEventListener('click', ()=>deleteCashOutEntry(Number(el.getAttribute('data-id')))));
+  const cashOutDateEl = root.querySelector('#pm-cashout-date');
+  if(cashOutDateEl) cashOutDateEl.addEventListener('change', e=>{ state.cashOutDraft.date = e.target.value; });
+  const cashOutAmountEl = root.querySelector('#pm-cashout-amount');
+  if(cashOutAmountEl) cashOutAmountEl.addEventListener('input', e=>{ state.cashOutDraft.amount = e.target.value; });
+  const cashOutNoteEl = root.querySelector('#pm-cashout-note');
+  if(cashOutNoteEl) cashOutNoteEl.addEventListener('input', e=>{ state.cashOutDraft.note = e.target.value; });
+
+  root.querySelectorAll('[data-action="openCashInModal"]').forEach(el=>el.addEventListener('click', ()=>{ state.cashInDraft = { date: todayISO(), amount:'', note:'' }; state.showCashInModal = true; render(); }));
+  root.querySelectorAll('[data-action="cancelCashInModal"]').forEach(el=>el.addEventListener('click', ()=>{ state.showCashInModal = false; state.cashInDraft = null; render(); }));
+  root.querySelectorAll('[data-action="saveCashIn"]').forEach(el=>el.addEventListener('click', addCashInEntry));
+  root.querySelectorAll('[data-action="deleteCashIn"]').forEach(el=>el.addEventListener('click', ()=>deleteCashInEntry(Number(el.getAttribute('data-id')))));
+  const cashInDateEl = root.querySelector('#pm-cashin-date');
+  if(cashInDateEl) cashInDateEl.addEventListener('change', e=>{ state.cashInDraft.date = e.target.value; });
+  const cashInAmountEl = root.querySelector('#pm-cashin-amount');
+  if(cashInAmountEl) cashInAmountEl.addEventListener('input', e=>{ state.cashInDraft.amount = e.target.value; });
+  const cashInNoteEl = root.querySelector('#pm-cashin-note');
+  if(cashInNoteEl) cashInNoteEl.addEventListener('input', e=>{ state.cashInDraft.note = e.target.value; });
+
+  // advance entry rows
+  const advLiveUpdate = ()=>{
+    if(!state.formDraft) return;
+    const total = advanceEntriesTotal(state.formDraft.advanceEntries);
+    const remaining = Number(state.formDraft.contactAmount||0) - total;
+    const dueEl = root.querySelector('#pm-remaining-due');
+    const wordsEl = root.querySelector('#pm-amount-words');
+    const totalEl = root.querySelector('#pm-advance-rows')?.closest('.pm-field')?.querySelector('.pm-mono');
+    if(dueEl) dueEl.value = fmt(remaining);
+    if(wordsEl) wordsEl.value = amountInWords(remaining);
+    if(totalEl) totalEl.textContent = 'Total: '+fmt(total);
+  };
+  root.querySelectorAll('.pm-adv-row [data-adv-key]').forEach(el=>{
+    const row = el.closest('.pm-adv-row');
+    const idx = Number(row.getAttribute('data-adv-idx'));
+    const key = el.getAttribute('data-adv-key');
+    const handler = ()=>{
+      if(state.formDraft && state.formDraft.advanceEntries[idx]) state.formDraft.advanceEntries[idx][key] = el.value;
+      advLiveUpdate();
+    };
+    el.addEventListener(el.tagName==='SELECT' ? 'change' : 'input', handler);
+  });
+  root.querySelectorAll('[data-action="addAdvanceEntry"]').forEach(el=>el.addEventListener('click', ()=>{
+    if(!state.formDraft) return;
+    normalizeAdvanceEntries(state.formDraft);
+    state.formDraft.advanceEntries.push({id:Date.now(), amount:'', method:'Cash'});
+    render();
+  }));
+  root.querySelectorAll('[data-action="deleteAdvanceEntry"]').forEach(el=>el.addEventListener('click', ()=>{
+    if(!state.formDraft) return;
+    const idx = Number(el.getAttribute('data-idx'));
+    if(idx===0) return; // base advance entry can't be deleted
+    state.formDraft.advanceEntries.splice(idx,1);
+    render();
+  }));
+
+  // form fields
+  root.querySelectorAll('[data-field]').forEach(el=>{
+    if(el.classList.contains('file-input')) return;
+    const liveUpdate = ()=>{
+      const advTotal = advanceEntriesTotal(state.formDraft.advanceEntries);
+      const remaining = Number(state.formDraft.contactAmount||0) - advTotal;
+      const dueEl = root.querySelector('#pm-remaining-due');
+      const wordsEl = root.querySelector('#pm-amount-words');
+      if(dueEl) dueEl.value = fmt(remaining);
+      if(wordsEl) wordsEl.value = amountInWords(remaining);
+    };
+    el.addEventListener('input', ()=>{
+      const key = el.getAttribute('data-field');
+      if(state.formDraft) state.formDraft[key] = el.value;
+      if(key==='contactAmount') liveUpdate();
+    });
+    if(el.tagName==='SELECT'){
+      el.addEventListener('change', ()=>{
+        const key = el.getAttribute('data-field');
+        if(state.formDraft) state.formDraft[key] = el.value;
+        liveUpdate();
+        if(key==='country'){
+          const badge = root.querySelector('#pm-country-badge');
+          if(badge) badge.textContent = countryFlagLabel(el.value);
+        }
+      });
+    }
+  });
+
+  root.querySelectorAll('.file-input').forEach(el=>{
+    el.addEventListener('change', async ()=>{
+      const file = el.files[0];
+      const key = el.getAttribute('data-field');
+      if(!file) return;
+      if(key==='logo'){
+        const dataUrl = await resizeImage(file,200,0.7);
+        state.settings.logo = dataUrl;
+        await persistSettings(state.settings);
+        toast('Logo updated');
+        render();
+        return;
+      }
+      const isPdf = file.type==='application/pdf' || /\.pdf$/i.test(file.name||'');
+      if(key==='passportImage' && isPdf){
+        try{
+          const dataUrl = await readFileAsDataURL(file);
+          if(state.formDraft){
+            state.formDraft.passportImage = dataUrl;
+            state.formDraft.passportImageType = 'pdf';
+            state.formDraft.passportImageName = file.name;
+          }
+        }catch(e){ toast('Could not read PDF file'); }
+        render();
+        return;
+      }
+      const dataUrl = await resizeImage(file, 360, 0.55);
+      if(state.formDraft){
+        state.formDraft[key] = dataUrl;
+        if(key==='passportImage'){ state.formDraft.passportImageType = 'image'; state.formDraft.passportImageName = file.name; }
+      }
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-action="cancelForm"]').forEach(el=>el.addEventListener('click', ()=>{
+    closeCameraStream();
+    closeScannerStream();
+    if(state.formEditingId) goto('detail', state.formEditingId);
+    else goto('home');
+  }));
+  root.querySelectorAll('[data-action="saveForm"]').forEach(el=>el.addEventListener('click', savePassengerFromForm));
+
+  root.querySelectorAll('[data-action="openCamera"]').forEach(el=>el.addEventListener('click', openCamera));
+  root.querySelectorAll('[data-action="closeCamera"]').forEach(el=>el.addEventListener('click', ()=>{ closeCameraStream(); state.cameraOpen=false; render(); }));
+  root.querySelectorAll('[data-action="captureCamera"]').forEach(el=>el.addEventListener('click', captureCamera));
+  root.querySelectorAll('[data-action="openScanner"]').forEach(el=>el.addEventListener('click', openScanner));
+  root.querySelectorAll('[data-action="closeScanner"]').forEach(el=>el.addEventListener('click', ()=>{ closeScannerStream(); state.scannerOpen=false; render(); }));
+
+  root.querySelectorAll('[data-action="printReceipt"]').forEach(el=>el.addEventListener('click', ()=>window.print()));
+  root.querySelectorAll('[data-action="shareWhatsApp"]').forEach(el=>el.addEventListener('click', shareWhatsApp));
+  root.querySelectorAll('[data-action="editPassenger"]').forEach(el=>el.addEventListener('click', ()=>{ state.formEditingId=state.selectedId; state.formDraft=null; goto('edit'); }));
+  root.querySelectorAll('[data-action="confirmDelete"]').forEach(el=>el.addEventListener('click', ()=>{ state.showDeleteConfirm=true; render(); }));
+  root.querySelectorAll('[data-action="cancelDelete"]').forEach(el=>el.addEventListener('click', ()=>{ state.showDeleteConfirm=false; render(); }));
+  root.querySelectorAll('[data-action="doDelete"]').forEach(el=>el.addEventListener('click', ()=>{ state.showDeleteConfirm=false; deletePassenger(state.selectedId); }));
+
+  const companyEl = root.querySelector('#pm-company-name');
+  if(companyEl) companyEl.addEventListener('input', e=>{ state.settings.companyName = e.target.value; });
+  root.querySelectorAll('[data-action="togglePin"]').forEach(el=>el.addEventListener('click', ()=>{
+    if(state.settings.lockEnabled){ state.settings.lockEnabled=false; state.settings.pin=''; toast('App lock disabled'); render(); }
+    else{ state.pinSetup={step:1, buf:'', temp:''}; render(); }
+  }));
+  root.querySelectorAll('[data-action="pinKey"]').forEach(el=>el.addEventListener('click', ()=>pinKey(el.getAttribute('data-value'))));
+  root.querySelectorAll('[data-action="pinBackspace"]').forEach(el=>el.addEventListener('click', ()=>{ state.pinSetup.buf = state.pinSetup.buf.slice(0,-1); render(); }));
+  root.querySelectorAll('[data-action="cancelPinSetup"]').forEach(el=>el.addEventListener('click', ()=>{ state.pinSetup=null; render(); }));
+
+  root.querySelectorAll('[data-action="exportBackup"]').forEach(el=>el.addEventListener('click', exportBackup));
+  root.querySelectorAll('[data-action="triggerRestore"]').forEach(el=>el.addEventListener('click', ()=>root.querySelector('#pm-restore-input').click()));
+  root.querySelectorAll('[data-action="toggleAutoBackup"]').forEach(el=>el.addEventListener('click', toggleAutoBackup));
+  root.querySelectorAll('[data-action="restoreAutoBackup"]').forEach(el=>el.addEventListener('click', ()=>{
+    if(confirm('Restore data from this backup? Current data will be replaced.')) restoreAutoBackup(el.getAttribute('data-key'));
+  }));
+  root.querySelectorAll('[data-action="downloadAutoBackup"]').forEach(el=>el.addEventListener('click', ()=>downloadAutoBackup(el.getAttribute('data-key'))));
+  const restoreInput = root.querySelector('#pm-restore-input');
+  if(restoreInput) restoreInput.addEventListener('change', ()=>handleRestore(restoreInput.files[0]));
+  root.querySelectorAll('[data-action="saveSettings"]').forEach(el=>el.addEventListener('click', ()=>{ persistSettings(state.settings); toast('Settings saved'); }));
+
+  root.querySelectorAll('[data-action="lockKey"]').forEach(el=>el.addEventListener('click', ()=>lockKey(el.getAttribute('data-value'))));
+  root.querySelectorAll('[data-action="lockBackspace"]').forEach(el=>el.addEventListener('click', ()=>{ state.lockBuf=state.lockBuf.slice(0,-1); render(); }));
+
+  root.querySelectorAll('[data-action="toggleLang"]').forEach(el=>el.addEventListener('click', ()=>{
+    state.settings.lang = (state.settings.lang==='bn') ? 'en' : 'bn';
+    persistSettings(state.settings);
+    render();
+  }));
+  root.querySelectorAll('[data-action="toggleBiometric"]').forEach(el=>el.addEventListener('click', toggleBiometric));
+  root.querySelectorAll('[data-action="tryBiometricUnlock"]').forEach(el=>el.addEventListener('click', attemptBiometricUnlock));
+
+  const bioNote = root.querySelector('#pm-biometric-note');
+  if(bioNote){
+    if(!window.PublicKeyCredential){ bioNote.textContent = t('fingerprintUnsupported'); }
+    else{
+      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(avail=>{
+        if(!avail) bioNote.textContent = t('fingerprintUnsupported');
+      }).catch(()=>{ bioNote.textContent = t('fingerprintUnsupported'); });
+    }
+  }
+
+  if(state.locked && state.settings.biometricEnabled && !state._biometricAutoTried){
+    state._biometricAutoTried = true;
+    setTimeout(attemptBiometricUnlock, 300);
+  }
+  if(!state.locked) state._biometricAutoTried = false;
+
+  if(state.cameraOpen) attachCameraStream();
+  if(state.scannerOpen) attachScannerStream();
+}
+
+/* ---- biometric (WebAuthn platform authenticator) lock ---- */
+function b64urlEncode(buf){
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(str){
+  str = str.replace(/-/g,'+').replace(/_/g,'/');
+  while(str.length%4) str += '=';
+  const bin = atob(str);
+  const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return arr.buffer;
+}
+async function toggleBiometric(){
+  if(state.settings.biometricEnabled){
+    state.settings.biometricEnabled = false;
+    state.settings.biometricCredId = '';
+    await persistSettings(state.settings);
+    toast('Fingerprint / Face unlock disabled');
+    render();
+    return;
+  }
+  if(!window.PublicKeyCredential){ toast(t('fingerprintUnsupported')); return; }
+  try{
+    const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if(!avail){ toast(t('fingerprintUnsupported')); return; }
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: state.settings.companyName || 'Passenger Manager' },
+        user: { id: userId, name: 'app-owner', displayName: state.settings.companyName || 'App Owner' },
+        pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+        authenticatorSelection: { authenticatorAttachment:'platform', userVerification:'required' },
+        timeout: 60000,
+      }
+    });
+    if(cred){
+      state.settings.biometricEnabled = true;
+      state.settings.biometricCredId = b64urlEncode(cred.rawId);
+      await persistSettings(state.settings);
+      toast('Fingerprint / Face unlock enabled');
+      render();
+    }
+  }catch(e){
+    toast('Could not enable biometric unlock');
+  }
+}
+async function attemptBiometricUnlock(){
+  if(!state.settings.biometricEnabled || !state.settings.biometricCredId) return;
+  if(!window.PublicKeyCredential) return;
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        allowCredentials: [{ type:'public-key', id: b64urlDecode(state.settings.biometricCredId) }],
+        userVerification: 'required',
+        timeout: 60000,
+      }
+    });
+    if(assertion){
+      state.locked = false;
+      state.lockBuf = '';
+      render();
+    }
+  }catch(e){
+    // user cancelled or failed — fall back to PIN pad, no toast needed
+  }
+}
+
+/* ---- camera ---- */
+async function openCamera(){
+  state.cameraOpen = true;
+  render();
+}
+async function attachCameraStream(){
+  const video = document.getElementById('pm-video');
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    state.cameraStream = stream;
+    if(video) video.srcObject = stream;
+  }catch(e){
+    alert('Camera access denied or unavailable.');
+    state.cameraOpen = false;
+    render();
+  }
+}
+function closeCameraStream(){
+  if(state.cameraStream){ state.cameraStream.getTracks().forEach(t=>t.stop()); state.cameraStream=null; }
+}
+function captureCamera(){
+  const video = document.getElementById('pm-video');
+  const canvas = document.createElement('canvas');
+  canvas.width = 300; canvas.height = 300*(video.videoHeight/video.videoWidth || 1);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  if(state.formDraft) state.formDraft.photo = canvas.toDataURL('image/jpeg',0.6);
+  closeCameraStream();
+  state.cameraOpen = false;
+  render();
+}
+
+/* ---- barcode / QR scanner ---- */
+async function openScanner(){
+  state.scannerOpen = true;
+  render();
+}
+function closeScannerStream(){
+  if(state.scannerLoop){ clearInterval(state.scannerLoop); state.scannerLoop=null; }
+  if(state.scannerStream){ state.scannerStream.getTracks().forEach(t=>t.stop()); state.scannerStream=null; }
+}
+async function attachScannerStream(){
+  const video = document.getElementById('pm-scan-video');
+  const statusEl = document.getElementById('pm-scan-status');
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    state.scannerStream = stream;
+    if(video) video.srcObject = stream;
+  }catch(e){
+    alert('Camera access denied or unavailable.');
+    state.scannerOpen = false;
+    render();
+    return;
+  }
+  if(!('BarcodeDetector' in window)){
+    if(statusEl) statusEl.textContent = 'Barcode scanning isn\'t supported on this browser. Please type the Passport Number manually.';
+    return;
+  }
+  let detector;
+  try{
+    detector = new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e','pdf417']});
+  }catch(e){
+    if(statusEl) statusEl.textContent = 'Barcode scanning isn\'t supported on this browser. Please type the Passport Number manually.';
+    return;
+  }
+  state.scannerLoop = setInterval(async ()=>{
+    if(!video || video.readyState < 2) return;
+    try{
+      const codes = await detector.detect(video);
+      if(codes && codes.length>0){
+        const value = (codes[0].rawValue||'').trim();
+        if(value){
+          closeScannerStream();
+          state.scannerOpen = false;
+          if(state.formDraft) state.formDraft.passportNumber = value;
+          toast('Scanned: '+value);
+          render();
+        }
+      }
+    }catch(e){}
+  }, 400);
+}
+
+/* ---- whatsapp ---- */
+function shareWhatsApp(){
+  const p = state.passengers.find(x=>x.id===state.selectedId);
+  const s = state.settings;
+  const msg = `*${s.companyName||'Passenger Receipt'}*\n\nPassenger Name: ${p.name}${p.country?' ('+p.country+')':''}\nFather's Name: ${p.fatherName||'-'}\nMobile: ${p.mobile||'-'}${p.referenceName?`\nReference Name: ${p.referenceName}`:''}${p.referenceMobile?`\nReference Mobile: ${p.referenceMobile}`:''}\nContact Amount: ${fmt(p.contactAmount)}\nJob Salary: ${fmtCur(p.jobSalary,p.salaryCurrency)}\nAdvance: ${fmt(p.advanceAmount)}${p.advancePaymentMethod?' ('+p.advancePaymentMethod+')':''}\nRemaining Due: ${fmt(p.remainingDue)}\nIn Words: ${amountInWords(p.remainingDue)}\nDate: ${p.date}`;
+  const phone = (p.mobile||'').replace(/\D/g,'');
+  const full = phone ? (phone.startsWith('880') ? phone : '880'+phone.replace(/^0/,'')) : '';
+  window.open(`https://wa.me/${full}?text=${encodeURIComponent(msg)}`, '_blank');
+  toast('Opening WhatsApp…');
+}
+
+/* ---- pin setup ---- */
+function pinKey(d){
+  const ps = state.pinSetup;
+  if(ps.buf.length>=4) return;
+  ps.buf += d;
+  if(ps.buf.length===4){
+    if(ps.step===1){ ps.temp = ps.buf; ps.buf=''; ps.step=2; render(); }
+    else{
+      if(ps.buf===ps.temp){
+        state.settings.lockEnabled = true; state.settings.pin = ps.buf;
+        state.pinSetup = null;
+        toast('PIN set successfully');
+      } else {
+        toast('PIN mismatch, try again');
+        state.pinSetup = {step:1, buf:'', temp:''};
+      }
+      render();
+    }
+  } else render();
+}
+
+/* ---- lock screen ---- */
+function lockKey(d){
+  if(state.lockBuf.length>=4) return;
+  state.lockBuf += d;
+  if(state.lockBuf.length===4){
+    if(state.lockBuf===state.settings.pin){
+      setTimeout(()=>{ state.locked=false; state.lockBuf=''; render(); }, 150);
+    } else {
+      state.lockError = true;
+      render();
+      setTimeout(()=>{ state.lockBuf=''; state.lockError=false; render(); }, 500);
+      return;
+    }
+  }
+  render();
+}
+
+/* ---- backup / restore ---- */
+function exportBackup(){
+  const blob = new Blob([JSON.stringify({passengers:state.passengers, settings:state.settings}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'passenger_backup.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup downloaded');
+}
+function handleRestore(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      if(data.passengers) persistPassengers(data.passengers);
+      if(data.settings) persistSettings(data.settings);
+      toast('Backup restored');
+      render();
+    }catch(err){ toast('Invalid backup file'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================ INIT ============================ */
+loadData();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
